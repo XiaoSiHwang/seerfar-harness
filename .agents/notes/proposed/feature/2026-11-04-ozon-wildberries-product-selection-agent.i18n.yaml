@@ -1,0 +1,43 @@
+# Bilingual-pair consistency record for 2026-11-04-ozon-wildberries-product-selection-agent.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write .agents/notes/proposed/feature/2026-11-04-ozon-wildberries-product-selection-agent.md
+/agent-note-ozon-and-wildberries-product-selection-operations-agent:
+  en: 403e0b606ca7b500
+  zh: 4fb199c22e2acaae
+/agent-note-ozon-and-wildberries-product-selection-operations-agent/problem:
+  en: d95e80c262ed9999
+  zh: 4b9ab6331b0ba6c9
+/agent-note-ozon-and-wildberries-product-selection-operations-agent/proposal:
+  en: 9ed41e65316fc347
+  zh: b40f1ebceaf1ee7d
+/agent-note-ozon-and-wildberries-product-selection-operations-agent/market-landscape:
+  en: b7141fd6f9d29578
+  zh: 5fa2cfee1e9e9096
+/agent-note-ozon-and-wildberries-product-selection-operations-agent/independent-capabilities:
+  en: 295d37294d6edc38
+  zh: ca78435fdcf11052
+/agent-note-ozon-and-wildberries-product-selection-operations-agent/api-capability-map:
+  en: 9d8e25a109ce362c
+  zh: 7d546408cc200209
+/agent-note-ozon-and-wildberries-product-selection-operations-agent/api-capability-map/seerfar-credit-constraints:
+  en: 09b39214f6a38567
+  zh: 3fb09673745d8d79
+/agent-note-ozon-and-wildberries-product-selection-operations-agent/trust-and-execution-model:
+  en: 35a21d704d05a5ad
+  zh: e78fe6535f9f9be1
+/agent-note-ozon-and-wildberries-product-selection-operations-agent/open-questions:
+  en: 38b878a677d5cec1
+  zh: ae87bb97e3f55259
+/agent-note-ozon-and-wildberries-product-selection-operations-agent/alternatives-considered:
+  en: 8ac34d44582434f9
+  zh: c5388ac246e74e46
+/agent-note-ozon-and-wildberries-product-selection-operations-agent/acceptance-criteria:
+  en: 83113e9ec6a5176f
+  zh: 2a6ac7728144977c
+/agent-note-ozon-and-wildberries-product-selection-operations-agent/risks:
+  en: e161d6253ff1d011
+  zh: 1679645daf70a83f
+/agent-note-ozon-and-wildberries-product-selection-operations-agent/out-of-scope:
+  en: 7d889389ac2d152f
+  zh: e8374e7fa6803c59
