@@ -18,7 +18,7 @@ Build a dual-marketplace product-selection and operations agent workbench. It sh
 
 - A Seerfar adapter for external market estimates, competitor observations, keywords, variants, and review analysis.
 - Wildberries and Ozon official adapters for the seller's own catalog, prices, stock, orders, analytics, reviews, questions, and approved write operations.
-- A provenance layer that records the source, platform, observation time, query parameters, credit cost, and whether a value is an external estimate or an official seller fact.
+- An evidence layer that records the source, platform, observation time, query parameters, credit cost, and whether a value is an external estimate or an official seller fact.
 - Agent workflows that create reviewable recommendations, request approval before a side effect, execute through the official API, and retain a receipt for later review.
 
 The target loop is market opportunity to competitor validation, product decision, listing preparation, pricing and stock, promotion, and review learning. The first release should be read-only outside an explicit approval step; it should not automatically change prices, stock, listings, or advertising.
@@ -108,7 +108,7 @@ The agent must never blur market estimates with seller facts:
 
 ## Alternatives considered
 
-**Clone a global Amazon selection SaaS.** This is well-understood, but Ozon and Wildberries have different category schemas, fulfillment modes, data vendors, and operating rules. A generic copy would spend effort on a crowded dashboard market while missing local execution and evidence provenance.
+**Clone a global Amazon selection SaaS.** This is well-understood, but Ozon and Wildberries have different category schemas, fulfillment modes, data vendors, and operating rules. A generic copy would spend effort on a crowded dashboard market while missing local execution and evidence lineage.
 
 **Build only a Russian-market analytics dashboard.** This would compete directly with established Ozon and Wildberries analytics providers. It could be viable, but it gives up the product's distinctive combination of external intelligence, private seller data, agent recommendations, approvals, and official API execution.
 
