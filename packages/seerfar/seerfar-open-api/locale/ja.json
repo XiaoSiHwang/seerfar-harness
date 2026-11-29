@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Seerfar Open API",
+    "description": "設定されたキーで Seerfar Open API リクエストを送信し、キーを含む呼び出しのリダイレクトを拒否し、ベンダーのエラーをそのまま報告します。"
+  }
+}

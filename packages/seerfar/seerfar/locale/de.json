@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Seerfar-Marktdaten",
+    "description": "Liest Marktschätzungen für Ozon und Wildberries über die Seerfar Open API für die anderen Plugins der Komposition."
+  }
+}

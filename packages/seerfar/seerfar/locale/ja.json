@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Seerfar マーケットデータ",
+    "description": "Seerfar Open API から Ozon と Wildberries の市場推定値を読み取り、構成内の他のプラグインに提供します。"
+  }
+}

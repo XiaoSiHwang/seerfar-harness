@@ -519,6 +519,9 @@ importers:
       '@deepseek-ai/dsh-sdk-minimal':
         specifier: workspace:*
         version: link:../../packages/bundle/sdk-minimal
+      '@deepseek-ai/dsh-seerfar-app':
+        specifier: workspace:*
+        version: link:../../packages/bundle/seerfar-app
       '@deepseek-ai/dsh-session-persistence-sqlite':
         specifier: workspace:*
         version: link:../../packages/session/session-persistence-sqlite
@@ -3214,6 +3217,22 @@ importers:
       '@deepseek-ai/dsh-working-directory':
         specifier: workspace:*
         version: link:../../session/working-directory
+    devDependencies:
+      '@deepseek-ai/cordis':
+        specifier: workspace:~
+        version: link:../../../vendor/cordis
+
+  packages/bundle/seerfar-app:
+    dependencies:
+      '@deepseek-ai/dsh-seerfar':
+        specifier: workspace:*
+        version: link:../../seerfar/seerfar
+      '@deepseek-ai/dsh-seerfar-open-api':
+        specifier: workspace:*
+        version: link:../../seerfar/seerfar-open-api
+      '@deepseek-ai/dsh-tool-seerfar':
+        specifier: workspace:*
+        version: link:../../seerfar/tool-seerfar
     devDependencies:
       '@deepseek-ai/cordis':
         specifier: workspace:~
@@ -17718,6 +17737,46 @@ importers:
       '@deepseek-ai/dsh-working-directory':
         specifier: workspace:*
         version: link:../../session/working-directory
+
+  packages/seerfar/seerfar:
+    devDependencies:
+      '@deepseek-ai/cordis':
+        specifier: workspace:~
+        version: link:../../../vendor/cordis
+      '@deepseek-ai/dsh-error':
+        specifier: workspace:*
+        version: link:../../util/error
+
+  packages/seerfar/seerfar-open-api:
+    dependencies:
+      '@deepseek-ai/schemastery':
+        specifier: link:../../../vendor/schemastery
+        version: link:../../../vendor/schemastery
+    devDependencies:
+      '@deepseek-ai/cordis':
+        specifier: workspace:~
+        version: link:../../../vendor/cordis
+      '@deepseek-ai/dsh-credentials':
+        specifier: workspace:*
+        version: link:../../credentials/credentials
+      '@deepseek-ai/dsh-launch-environment':
+        specifier: workspace:*
+        version: link:../../util/launch-environment
+      '@deepseek-ai/dsh-seerfar':
+        specifier: workspace:*
+        version: link:../seerfar
+
+  packages/seerfar/tool-seerfar:
+    devDependencies:
+      '@deepseek-ai/cordis':
+        specifier: workspace:~
+        version: link:../../../vendor/cordis
+      '@deepseek-ai/dsh-seerfar':
+        specifier: workspace:*
+        version: link:../seerfar
+      '@deepseek-ai/dsh-tools':
+        specifier: workspace:*
+        version: link:../../core/tools
 
   packages/session-query/session-log-export:
     dependencies:

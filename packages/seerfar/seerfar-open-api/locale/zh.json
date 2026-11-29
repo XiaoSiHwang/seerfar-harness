@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Seerfar Open API",
+    "description": "使用配置的密钥发送 Seerfar Open API 请求，拒绝携带密钥的调用发生重定向，并原样报告供应商错误。"
+  }
+}

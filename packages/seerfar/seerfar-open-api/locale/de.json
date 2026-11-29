@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Seerfar Open API",
+    "description": "Sendet Anfragen an die Seerfar Open API mit dem konfigurierten Schlüssel, lehnt Weiterleitungen bei Aufrufen mit Schlüssel ab und meldet Herstellerfehler unverändert."
+  }
+}

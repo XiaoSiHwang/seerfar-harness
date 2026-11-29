@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "API ouverte Seerfar",
+    "description": "Envoie les requêtes de l'API ouverte Seerfar avec la clé configurée, refuse les redirections des appels portant une clé et rapporte les erreurs du fournisseur telles quelles."
+  }
+}

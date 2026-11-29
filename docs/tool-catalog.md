@@ -53,6 +53,7 @@ This table connects model-visible tool names to the plugin package and service s
 | `@deepseek-ai/dsh-tool-workflow` | `workflow` | `ctx.tools`, `ctx.workflowEngine`, `ctx.systemPrompt`, `a calling Agent (exec.agent parents the script children)` | `tool/call`, `tool/result` | - | - |
 | `@deepseek-ai/dsh-tool-workspace-dependencies` | `load_workspace_dependencies` | `ctx.tools` | `tool/call`, `tool/result` | - | - |
 | `@deepseek-ai/dsh-tool-web` | `web_fetch`, `web_search` | `ctx.tools`, `ctx.web`, `ctx.systemPrompt`, `ctx.agents` | `tool/call`, `tool/result` | - | web_search and web_fetch keep provider selection behind ctx.web so model-visible schemas stay stable across backend swaps. |
+| `@deepseek-ai/dsh-tool-seerfar` | `seerfar_category`, `seerfar_hot_products`, `seerfar_market_keywords`, `seerfar_product`, `seerfar_quota`, `seerfar_sales_trend` | `ctx.tools`, `ctx.seerfar` | `tool/call`, `tool/result` | - | The six tools project vendor rows onto decision columns; the query arguments are the only model-visible knobs, and each result names the platform, query, and observation window. |
 
 <a id="deepseek-aidsh-im"></a>
 
@@ -3115,3 +3116,272 @@ Search the web for current information. Returns an optional summary answer and a
 Source: [`packages/web/tool-web/src/index.ts`](../packages/web/tool-web/src/index.ts)
 
 web_search and web_fetch keep provider selection behind ctx.web so model-visible schemas stay stable across backend swaps.
+
+<a id="deepseek-aidsh-tool-seerfar"></a>
+
+## `@deepseek-ai/dsh-tool-seerfar`
+
+### `seerfar_category`
+
+Measure one Seerfar category: demand, revenue, price level, seller concentration, and seasonality for a month, plus a sample of its products. Use it to judge whether a market is worth entering before ranking individual products.
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "platform": {
+      "type": "string",
+      "description": "Marketplace to query: \"wb\" for Wildberries or \"ozon\" for Ozon.",
+      "enum": [
+        "wb",
+        "ozon"
+      ]
+    },
+    "categoryId": {
+      "type": "string",
+      "description": "Seerfar category id, such as \"1687\"; use seerfar_market_keywords to discover category ids from a search query."
+    },
+    "date": {
+      "type": "string",
+      "description": "Observation month as yyyy-MM within the last year; defaults to the last 30 days."
+    },
+    "limit": {
+      "type": "number",
+      "description": "Rows per page, at most 100; defaults to 20."
+    }
+  },
+  "required": [
+    "platform",
+    "categoryId"
+  ]
+}
+```
+
+Source: [`packages/seerfar/tool-seerfar/src/index.ts`](../packages/seerfar/tool-seerfar/src/index.ts)
+
+### `seerfar_hot_products`
+
+Rank products by revenue, sales, price, margin, reviews, or listing age for a category or keyword selection and a month. Each row reports the product, brand, seller count, price, sales, revenue, margin, and reviews, so opportunities and over-crowded niches are both visible.
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "platform": {
+      "type": "string",
+      "description": "Marketplace to query: \"wb\" for Wildberries or \"ozon\" for Ozon.",
+      "enum": [
+        "wb",
+        "ozon"
+      ]
+    },
+    "categoryIds": {
+      "type": "array",
+      "description": "Category ids to rank within.",
+      "items": {
+        "type": "string"
+      }
+    },
+    "keywords": {
+      "type": "array",
+      "description": "Keywords the ranked products must match.",
+      "items": {
+        "type": "string"
+      }
+    },
+    "searchDate": {
+      "type": "string",
+      "description": "Observation month as yyyy-MM within the last year; defaults to the last 30 days."
+    },
+    "sortBy": {
+      "type": "string",
+      "description": "Ranking key, descending; defaults to revenue.",
+      "enum": [
+        "revenue",
+        "sales",
+        "price",
+        "grossMargin",
+        "reviewCount",
+        "reviewRating",
+        "upTime",
+        "weight",
+        "volume"
+      ]
+    },
+    "limit": {
+      "type": "number",
+      "description": "Rows per page, at most 100; defaults to 20."
+    },
+    "page": {
+      "type": "number",
+      "description": "One-based page number; defaults to 1."
+    }
+  },
+  "required": [
+    "platform"
+  ]
+}
+```
+
+Source: [`packages/seerfar/tool-seerfar/src/index.ts`](../packages/seerfar/tool-seerfar/src/index.ts)
+
+### `seerfar_market_keywords`
+
+Report search demand for marketplace queries: monthly search volume, growth, average price, competing products and sellers, conversion concentration, and the demand still unserved. Use it to find niches whose demand is rising before their competition is.
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "platform": {
+      "type": "string",
+      "description": "Marketplace to query: \"wb\" for Wildberries or \"ozon\" for Ozon.",
+      "enum": [
+        "wb",
+        "ozon"
+      ]
+    },
+    "categories": {
+      "type": "array",
+      "description": "Category ids the queries are limited to.",
+      "items": {
+        "type": "string"
+      }
+    },
+    "keywords": {
+      "type": "array",
+      "description": "Query strings to look up.",
+      "items": {
+        "type": "string"
+      }
+    },
+    "matchType": {
+      "type": "number",
+      "description": "0 matches the query exactly, 1 matches it fuzzily; defaults to 0."
+    },
+    "searchDate": {
+      "type": "string",
+      "description": "Observation month as yyyy-MM within the last year; defaults to the last 30 days."
+    },
+    "sortBy": {
+      "type": "string",
+      "description": "Ranking key, descending; defaults to searchVolume.",
+      "enum": [
+        "searchVolume",
+        "count30GrowthRate",
+        "avgPrice",
+        "sellers",
+        "competingProducts",
+        "reviews",
+        "ratings",
+        "marketSpace",
+        "conversionSharing"
+      ]
+    },
+    "limit": {
+      "type": "number",
+      "description": "Rows per page, at most 100; defaults to 20."
+    },
+    "page": {
+      "type": "number",
+      "description": "One-based page number; defaults to 1."
+    }
+  },
+  "required": [
+    "platform"
+  ]
+}
+```
+
+Source: [`packages/seerfar/tool-seerfar/src/index.ts`](../packages/seerfar/tool-seerfar/src/index.ts)
+
+### `seerfar_product`
+
+Read one product listing: brand, seller, price, sales, revenue, growth rates, reviews, fulfilment, weight, and images. Use it to check a candidate from a ranking before recommending it.
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "platform": {
+      "type": "string",
+      "description": "Marketplace to query: \"wb\" for Wildberries or \"ozon\" for Ozon.",
+      "enum": [
+        "wb",
+        "ozon"
+      ]
+    },
+    "sku": {
+      "type": "string",
+      "description": "Marketplace product identifier, such as \"228911894\"."
+    },
+    "dateRange": {
+      "type": "string",
+      "description": "Observation window; defaults to the last 30 days.",
+      "enum": [
+        "past_7_days",
+        "past_30_days",
+        "past_60_days",
+        "past_90_days",
+        "past_180_days",
+        "past_365_days"
+      ]
+    },
+    "includeFbs": {
+      "type": "boolean",
+      "description": "Include first-party-seller offers; Wildberries only, defaults to false."
+    }
+  },
+  "required": [
+    "platform",
+    "sku"
+  ]
+}
+```
+
+Source: [`packages/seerfar/tool-seerfar/src/index.ts`](../packages/seerfar/tool-seerfar/src/index.ts)
+
+### `seerfar_quota`
+
+Read the remaining Seerfar credit balance before and after credit-consuming analyses.
+
+```json
+{
+  "type": "object",
+  "properties": {}
+}
+```
+
+Source: [`packages/seerfar/tool-seerfar/src/index.ts`](../packages/seerfar/tool-seerfar/src/index.ts)
+
+### `seerfar_sales_trend`
+
+Read a product's monthly sales and revenue for up to the last year, with null for months the vendor has no data for. Use it to separate a genuinely growing product from a single lucky month.
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "platform": {
+      "type": "string",
+      "description": "Marketplace to query: \"wb\" for Wildberries or \"ozon\" for Ozon.",
+      "enum": [
+        "wb",
+        "ozon"
+      ]
+    },
+    "sku": {
+      "type": "number",
+      "description": "Numeric marketplace product identifier."
+    }
+  },
+  "required": [
+    "platform",
+    "sku"
+  ]
+}
+```
+
+Source: [`packages/seerfar/tool-seerfar/src/index.ts`](../packages/seerfar/tool-seerfar/src/index.ts)
+
+The six tools project vendor rows onto decision columns; the query arguments are the only model-visible knobs, and each result names the platform, query, and observation window.

@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Данные рынка Seerfar",
+    "description": "Читает оценки рынка Ozon и Wildberries через Seerfar Open API для остальных плагинов композиции."
+  }
+}

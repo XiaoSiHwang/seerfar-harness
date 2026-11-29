@@ -1,0 +1,61 @@
+# Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write packages/seerfar/tool-seerfar/README.md
+/:
+  en: c0de481031ad9d6d
+  zh: 133c2f479be4466e
+/deepseek-ai-dsh-tool-seerfar:
+  en: 6143cf2e84a6176e
+  zh: be3ba1064cd3ba3e
+/deepseek-ai-dsh-tool-seerfar/summary:
+  en: 35bb26db9e608088
+  zh: 050fb8aceb31c6b7
+/deepseek-ai-dsh-tool-seerfar/table-of-contents:
+  en: d152484eb41ac6b4
+  zh: 09388d293f9be9cb
+/deepseek-ai-dsh-tool-seerfar/use-this-package:
+  en: aa5b588ded65b085
+  zh: f3b1f2a7cd2d8e39
+/deepseek-ai-dsh-tool-seerfar/use-this-package/tools:
+  en: 54d424e0bbe66c98
+  zh: 7835288f055364a1
+/deepseek-ai-dsh-tool-seerfar/use-this-package/reading-a-result:
+  en: cfa57d4f7817e526
+  zh: b40a3b834b2e4015
+/deepseek-ai-dsh-tool-seerfar/use-this-package/failures:
+  en: 6169ffe55a5ccc96
+  zh: c855332558547661
+/deepseek-ai-dsh-tool-seerfar/understand-the-implementation:
+  en: ee4615a04fa6503d
+  zh: ee2c5fb2204a43cf
+/deepseek-ai-dsh-tool-seerfar/understand-the-implementation/design-philosophy:
+  en: d225c9025cc1dc87
+  zh: 72689f3295824c4c
+/deepseek-ai-dsh-tool-seerfar/understand-the-implementation/source-map:
+  en: 45e32a1ed96b7cb2
+  zh: 010d41b720e8ca4e
+/deepseek-ai-dsh-tool-seerfar/further-exploration:
+  en: df60c9df790262ef
+  zh: e29ee46f6cbe1de2
+/deepseek-ai-dsh-tool-seerfar/model-experience:
+  en: 215e7ba838619b7b
+  zh: a311da3843709f90
+/deepseek-ai-dsh-tool-seerfar/model-experience/tool-schemas:
+  en: 3039bc5e7a796b21
+  zh: 6b7a9eaf69c9ea53
+/deepseek-ai-dsh-tool-seerfar/model-experience/tool-schemas/what-the-model-sees:
+  en: 51b14b48fa4ea03c
+  zh: a833d7b9db766d99
+/deepseek-ai-dsh-tool-seerfar/model-experience/tool-schemas/token-effect:
+  en: e600915459205086
+  zh: fa55a9f4d48a7b04
+/deepseek-ai-dsh-tool-seerfar/model-experience/tool-schemas/kv-cache-effect:
+  en: 6a2fde52fbd5fb1a
+  zh: 0a4197aa91d3f407
+/deepseek-ai-dsh-tool-seerfar/known-limitations-and-deferred-work:
+  en: a04c210090458fc9
+  zh: 82f8699c3cba530b
+/deepseek-ai-dsh-tool-seerfar/known-limitations-and-deferred-work/dev-note:
+  en: cf66718543f3e446
+  zh: 95fc59d73f21fc50

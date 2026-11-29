@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Seerfar 市场数据",
+    "description": "通过 Seerfar Open API 读取 Ozon 与 Wildberries 的市场估算数据，供组合中的其他插件使用。"
+  }
+}

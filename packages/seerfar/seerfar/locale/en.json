@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Seerfar marketplace data",
+    "description": "Reads Ozon and Wildberries marketplace estimates from the Seerfar Open API for the other plugins of the composition."
+  }
+}

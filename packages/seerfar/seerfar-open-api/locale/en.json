@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Seerfar Open API",
+    "description": "Sends Seerfar Open API requests with the configured key, refuses redirects on key-bearing calls, and reports vendor errors unchanged."
+  }
+}

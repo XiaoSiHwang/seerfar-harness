@@ -57,6 +57,7 @@
 | `@deepseek-ai/dsh-tool-workflow` | `workflow` | `ctx.tools`、`ctx.workflowEngine`、`ctx.systemPrompt`、`a calling Agent (exec.agent parents the script children)` | `tool/call`、`tool/result` | - | - |
 | `@deepseek-ai/dsh-tool-workspace-dependencies` | `load_workspace_dependencies` | `ctx.tools` | `tool/call`, `tool/result` | - | - |
 | `@deepseek-ai/dsh-tool-web` | `web_fetch`、`web_search` | `ctx.tools`、`ctx.web`、`ctx.systemPrompt`、`ctx.agents` | `tool/call`、`tool/result` | - | web_search 和 web_fetch 将提供方选择置于 ctx.web 之后，使模型可见 schema 在更换后端时保持稳定。 |
+| `@deepseek-ai/dsh-tool-seerfar` | `seerfar_category`、`seerfar_hot_products`、`seerfar_market_keywords`、`seerfar_product`、`seerfar_quota`、`seerfar_sales_trend` | `ctx.tools`、`ctx.seerfar` | `tool/call`、`tool/result` | - | 六个工具把厂商数据行投影为决策所需列；查询参数是模型唯一可见的控制项，每个结果都标出平台、查询与观测窗口。 |
 
 <a id="deepseek-aidsh-im"></a>
 
@@ -3122,3 +3123,272 @@ todo_write 是会话所有的状态；UI 将最新的 todo/write 事件渲染为
 来源：[`packages/web/tool-web/src/index.ts`](../packages/web/tool-web/src/index.ts)
 
 web_search 和 web_fetch 将提供方选择置于 ctx.web 之后，使模型可见 schema 在更换后端时保持稳定。
+
+<a id="deepseek-aidsh-tool-seerfar"></a>
+
+## `@deepseek-ai/dsh-tool-seerfar`
+
+### `seerfar_category`
+
+度量一个 Seerfar 类目：某月的需求、营收、价格水平、卖家集中度与季节性，并附带该类目的商品样本。用于在对单个商品排名之前判断某个市场是否值得进入。
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "platform": {
+      "type": "string",
+      "description": "Marketplace to query: \"wb\" for Wildberries or \"ozon\" for Ozon.",
+      "enum": [
+        "wb",
+        "ozon"
+      ]
+    },
+    "categoryId": {
+      "type": "string",
+      "description": "Seerfar category id, such as \"1687\"; use seerfar_market_keywords to discover category ids from a search query."
+    },
+    "date": {
+      "type": "string",
+      "description": "Observation month as yyyy-MM within the last year; defaults to the last 30 days."
+    },
+    "limit": {
+      "type": "number",
+      "description": "Rows per page, at most 100; defaults to 20."
+    }
+  },
+  "required": [
+    "platform",
+    "categoryId"
+  ]
+}
+```
+
+来源：[`packages/seerfar/tool-seerfar/src/index.ts`](../packages/seerfar/tool-seerfar/src/index.ts)
+
+### `seerfar_hot_products`
+
+按某个类目或关键词选择与某个月份，对商品按营收、销量、价格、毛利、评论或上架时长排名。每行报告商品、品牌、卖家数、价格、销量、营收、毛利与评论，使机会与过度拥挤的细分同时可见。
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "platform": {
+      "type": "string",
+      "description": "Marketplace to query: \"wb\" for Wildberries or \"ozon\" for Ozon.",
+      "enum": [
+        "wb",
+        "ozon"
+      ]
+    },
+    "categoryIds": {
+      "type": "array",
+      "description": "Category ids to rank within.",
+      "items": {
+        "type": "string"
+      }
+    },
+    "keywords": {
+      "type": "array",
+      "description": "Keywords the ranked products must match.",
+      "items": {
+        "type": "string"
+      }
+    },
+    "searchDate": {
+      "type": "string",
+      "description": "Observation month as yyyy-MM within the last year; defaults to the last 30 days."
+    },
+    "sortBy": {
+      "type": "string",
+      "description": "Ranking key, descending; defaults to revenue.",
+      "enum": [
+        "revenue",
+        "sales",
+        "price",
+        "grossMargin",
+        "reviewCount",
+        "reviewRating",
+        "upTime",
+        "weight",
+        "volume"
+      ]
+    },
+    "limit": {
+      "type": "number",
+      "description": "Rows per page, at most 100; defaults to 20."
+    },
+    "page": {
+      "type": "number",
+      "description": "One-based page number; defaults to 1."
+    }
+  },
+  "required": [
+    "platform"
+  ]
+}
+```
+
+来源：[`packages/seerfar/tool-seerfar/src/index.ts`](../packages/seerfar/tool-seerfar/src/index.ts)
+
+### `seerfar_market_keywords`
+
+报告市场查询的搜索需求：月搜索量、增长、平均价格、竞争商品与卖家、转化集中度以及尚未满足的需求。用于在竞争跟进之前发现需求正在上升的细分。
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "platform": {
+      "type": "string",
+      "description": "Marketplace to query: \"wb\" for Wildberries or \"ozon\" for Ozon.",
+      "enum": [
+        "wb",
+        "ozon"
+      ]
+    },
+    "categories": {
+      "type": "array",
+      "description": "Category ids the queries are limited to.",
+      "items": {
+        "type": "string"
+      }
+    },
+    "keywords": {
+      "type": "array",
+      "description": "Query strings to look up.",
+      "items": {
+        "type": "string"
+      }
+    },
+    "matchType": {
+      "type": "number",
+      "description": "0 matches the query exactly, 1 matches it fuzzily; defaults to 0."
+    },
+    "searchDate": {
+      "type": "string",
+      "description": "Observation month as yyyy-MM within the last year; defaults to the last 30 days."
+    },
+    "sortBy": {
+      "type": "string",
+      "description": "Ranking key, descending; defaults to searchVolume.",
+      "enum": [
+        "searchVolume",
+        "count30GrowthRate",
+        "avgPrice",
+        "sellers",
+        "competingProducts",
+        "reviews",
+        "ratings",
+        "marketSpace",
+        "conversionSharing"
+      ]
+    },
+    "limit": {
+      "type": "number",
+      "description": "Rows per page, at most 100; defaults to 20."
+    },
+    "page": {
+      "type": "number",
+      "description": "One-based page number; defaults to 1."
+    }
+  },
+  "required": [
+    "platform"
+  ]
+}
+```
+
+来源：[`packages/seerfar/tool-seerfar/src/index.ts`](../packages/seerfar/tool-seerfar/src/index.ts)
+
+### `seerfar_product`
+
+读取一个 Ozon 或 Wildberries 商品在最近一年某个窗口内的详情：价格、销量、营收、毛利、评论、上架信息与卖家结构。
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "platform": {
+      "type": "string",
+      "description": "Marketplace to query: \"wb\" for Wildberries or \"ozon\" for Ozon.",
+      "enum": [
+        "wb",
+        "ozon"
+      ]
+    },
+    "sku": {
+      "type": "string",
+      "description": "Marketplace product identifier, such as \"228911894\"."
+    },
+    "dateRange": {
+      "type": "string",
+      "description": "Observation window; defaults to the last 30 days.",
+      "enum": [
+        "past_7_days",
+        "past_30_days",
+        "past_60_days",
+        "past_90_days",
+        "past_180_days",
+        "past_365_days"
+      ]
+    },
+    "includeFbs": {
+      "type": "boolean",
+      "description": "Include first-party-seller offers; Wildberries only, defaults to false."
+    }
+  },
+  "required": [
+    "platform",
+    "sku"
+  ]
+}
+```
+
+来源：[`packages/seerfar/tool-seerfar/src/index.ts`](../packages/seerfar/tool-seerfar/src/index.ts)
+
+### `seerfar_quota`
+
+报告 Seerfar 密钥的积分余额：总额、已用、每月免费额度与已用免费额度。用于在消耗积分的查询之前确认余额。
+
+```json
+{
+  "type": "object",
+  "properties": {}
+}
+```
+
+来源：[`packages/seerfar/tool-seerfar/src/index.ts`](../packages/seerfar/tool-seerfar/src/index.ts)
+
+### `seerfar_sales_trend`
+
+读取一个商品最近最多一年的月度销量与营收；厂商没有数据的月份为 null。用于区分真正增长的商品与偶然的单月爆发。
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "platform": {
+      "type": "string",
+      "description": "Marketplace to query: \"wb\" for Wildberries or \"ozon\" for Ozon.",
+      "enum": [
+        "wb",
+        "ozon"
+      ]
+    },
+    "sku": {
+      "type": "number",
+      "description": "Numeric marketplace product identifier."
+    }
+  },
+  "required": [
+    "platform",
+    "sku"
+  ]
+}
+```
+
+来源：[`packages/seerfar/tool-seerfar/src/index.ts`](../packages/seerfar/tool-seerfar/src/index.ts)
+
+六个工具把厂商数据行投影为决策所需列；查询参数是模型唯一可见的控制项，每个结果都标出平台、查询与观测窗口。

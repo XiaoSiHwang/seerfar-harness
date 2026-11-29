@@ -1,0 +1,64 @@
+# Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write packages/bundle/seerfar-app/README.md
+/:
+  en: c92d39b965cdf6b9
+  zh: 9b2fe7511f74c5ab
+/deepseek-ai-dsh-seerfar-app:
+  en: a389a38261836866
+  zh: 9669b4795f6d4969
+/deepseek-ai-dsh-seerfar-app/summary:
+  en: 5a1782a5b851cdd3
+  zh: 9c69cfc9aef2938a
+/deepseek-ai-dsh-seerfar-app/table-of-contents:
+  en: d152484eb41ac6b4
+  zh: 09388d293f9be9cb
+/deepseek-ai-dsh-seerfar-app/use-this-package:
+  en: 166df6914674b3cc
+  zh: 50fade7d77952332
+/deepseek-ai-dsh-seerfar-app/use-this-package/what-the-profile-adds:
+  en: 4b4a5470ccd85c69
+  zh: d3b2a2792e39a96d
+/deepseek-ai-dsh-seerfar-app/use-this-package/required-settings:
+  en: 7b8efb40e93c75e9
+  zh: 8d2390c8b40ab903
+/deepseek-ai-dsh-seerfar-app/understand-the-implementation:
+  en: ee4615a04fa6503d
+  zh: ee2c5fb2204a43cf
+/deepseek-ai-dsh-seerfar-app/understand-the-implementation/design-philosophy:
+  en: 9f756558b1973536
+  zh: cffd1fd6523509ad
+/deepseek-ai-dsh-seerfar-app/understand-the-implementation/source-map:
+  en: d56e6306f825166a
+  zh: f79353b63bdbc0ef
+/deepseek-ai-dsh-seerfar-app/further-exploration:
+  en: 3d712353086bea64
+  zh: e983ea537ea24d20
+/deepseek-ai-dsh-seerfar-app/model-experience:
+  en: 215e7ba838619b7b
+  zh: a311da3843709f90
+/deepseek-ai-dsh-seerfar-app/model-experience/system-prompt:
+  en: cf78b9dd5596495f
+  zh: 24ba47a0c5e02586
+/deepseek-ai-dsh-seerfar-app/model-experience/system-prompt/what-the-model-sees:
+  en: ce3d7215c88b35aa
+  zh: e00846bf7831a852
+/deepseek-ai-dsh-seerfar-app/model-experience/system-prompt/what-the-model-sees/analyst-role:
+  en: 1c60265175fdccf8
+  zh: bbe1222fcb1f937e
+/deepseek-ai-dsh-seerfar-app/model-experience/system-prompt/what-the-model-sees/reporting-rules:
+  en: bf01ee5bf8b1efab
+  zh: 2c97dd97870d4dfc
+/deepseek-ai-dsh-seerfar-app/model-experience/system-prompt/token-effect:
+  en: 03170f107393cd6e
+  zh: 479ba1eb08bc0fe4
+/deepseek-ai-dsh-seerfar-app/model-experience/system-prompt/kv-cache-effect:
+  en: aa3c82e682bba2b5
+  zh: cec5acd0730a61ff
+/deepseek-ai-dsh-seerfar-app/known-limitations-and-deferred-work:
+  en: d42ac5e1c9b90115
+  zh: 509519a3f3b52b8b
+/deepseek-ai-dsh-seerfar-app/known-limitations-and-deferred-work/dev-note:
+  en: d85cb4649d691f6a
+  zh: 64ff99881c102984

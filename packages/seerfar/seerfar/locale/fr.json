@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Données de marché Seerfar",
+    "description": "Lit les estimations de marché Ozon et Wildberries via l'API ouverte Seerfar pour les autres plugins de la composition."
+  }
+}

@@ -9,8 +9,8 @@
   en: 066f9812e4654a0e
   zh: 856d14e1884d4efe
 /tool-schema-catalog/tool-package-map:
-  en: 33ed054fe77b85bf
-  zh: 0f5b6c52ea523466
+  en: d5dde48a302c5362
+  zh: 9fbee02658708fd6
 /tool-schema-catalog/deepseek-ai-dsh-im:
   en: 707c35f0d3451baa
   zh: 707c35f0d3451baa
@@ -381,5 +381,26 @@
   en: 8673f203aea9bdf2
   zh: 4e17783ffdf34c83
 /tool-schema-catalog/deepseek-ai-dsh-tool-web/web-search:
-  en: cc1ad38bf0006710
-  zh: 324eacb827a09e93
+  en: c678b0d627b325d1
+  zh: 8d8a43a226ceaa9a
+/tool-schema-catalog/deepseek-ai-dsh-tool-seerfar:
+  en: 4c5de4fa71994348
+  zh: 4c5de4fa71994348
+/tool-schema-catalog/deepseek-ai-dsh-tool-seerfar/seerfar-category:
+  en: 7d516ffeb33d4e51
+  zh: 6008ccefb5964ba7
+/tool-schema-catalog/deepseek-ai-dsh-tool-seerfar/seerfar-hot-products:
+  en: 55f47d67b97b6561
+  zh: c59df21bf11dc064
+/tool-schema-catalog/deepseek-ai-dsh-tool-seerfar/seerfar-market-keywords:
+  en: 97418885155c5a6b
+  zh: cbef7d2da37208f7
+/tool-schema-catalog/deepseek-ai-dsh-tool-seerfar/seerfar-product:
+  en: da0e54a1b7545c0a
+  zh: 47a2f3f06a166b4d
+/tool-schema-catalog/deepseek-ai-dsh-tool-seerfar/seerfar-quota:
+  en: 32fa00c951813919
+  zh: 8a2ceaaf2dc748aa
+/tool-schema-catalog/deepseek-ai-dsh-tool-seerfar/seerfar-sales-trend:
+  en: dc5b26bade54000c
+  zh: 8a6a44bbe892f6a3

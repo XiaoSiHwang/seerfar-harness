@@ -1,0 +1,52 @@
+# Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write packages/seerfar/seerfar/README.md
+/:
+  en: 2884dc624653cfa3
+  zh: 9482681afa316193
+/deepseek-ai-dsh-seerfar:
+  en: 69c2a3d2f959a078
+  zh: bf67555869ab873a
+/deepseek-ai-dsh-seerfar/summary:
+  en: e377c5642c6526f3
+  zh: b5e7a04275e0f010
+/deepseek-ai-dsh-seerfar/table-of-contents:
+  en: d152484eb41ac6b4
+  zh: 09388d293f9be9cb
+/deepseek-ai-dsh-seerfar/use-this-package:
+  en: f9414fb141d4f7fd
+  zh: c55efbe4cf955e08
+/deepseek-ai-dsh-seerfar/use-this-package/seam-surface:
+  en: bf6a74c7911f7c58
+  zh: 5bca4d9044ecaa15
+/deepseek-ai-dsh-seerfar/use-this-package/platform-filters-and-pages:
+  en: 3c9d4c29e02924ff
+  zh: 45ab20001821e7c2
+/deepseek-ai-dsh-seerfar/use-this-package/failures:
+  en: 369ae2a9ad918d3d
+  zh: 5021df2b68ff067f
+/deepseek-ai-dsh-seerfar/understand-the-implementation:
+  en: ee4615a04fa6503d
+  zh: ee2c5fb2204a43cf
+/deepseek-ai-dsh-seerfar/understand-the-implementation/design-philosophy:
+  en: d9cebec505cc5d76
+  zh: 903b7083487322af
+/deepseek-ai-dsh-seerfar/understand-the-implementation/source-map:
+  en: 8792fccc26dd2562
+  zh: d7c4b3dbf507d2cc
+/deepseek-ai-dsh-seerfar/further-exploration:
+  en: 866df403d18aa880
+  zh: e3a1786ee252b69f
+/deepseek-ai-dsh-seerfar/model-experience:
+  en: b794f418854616c0
+  zh: cf6b4d8d87f7a25e
+/deepseek-ai-dsh-seerfar/model-experience/kv-cache-effect:
+  en: 7166f8ef7abf291e
+  zh: 8a755a26e057677f
+/deepseek-ai-dsh-seerfar/known-limitations-and-deferred-work:
+  en: b468ee4ec1543d12
+  zh: 18679281ece1d540
+/deepseek-ai-dsh-seerfar/known-limitations-and-deferred-work/dev-note:
+  en: 69863cb25f491adf
+  zh: 4a66d00a99b0134e

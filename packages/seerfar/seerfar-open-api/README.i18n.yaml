@@ -1,0 +1,52 @@
+# Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write packages/seerfar/seerfar-open-api/README.md
+/:
+  en: 8c8ebd0e6b53d6f4
+  zh: a2817eeb64e5c41c
+/deepseek-ai-dsh-seerfar-open-api:
+  en: 9c8c195053d5dd00
+  zh: 66964717cdbf997c
+/deepseek-ai-dsh-seerfar-open-api/summary:
+  en: e30bfd13e59704ac
+  zh: 5d33eb7a1ad68255
+/deepseek-ai-dsh-seerfar-open-api/table-of-contents:
+  en: d152484eb41ac6b4
+  zh: 09388d293f9be9cb
+/deepseek-ai-dsh-seerfar-open-api/use-this-package:
+  en: aeac766c07fdb7af
+  zh: ef03ab5e992a6804
+/deepseek-ai-dsh-seerfar-open-api/use-this-package/configuration:
+  en: f0c3d2d5ca80f260
+  zh: b6c9f3270e063c56
+/deepseek-ai-dsh-seerfar-open-api/use-this-package/endpoints:
+  en: aa8bf3f68affa08f
+  zh: 01566269fc761048
+/deepseek-ai-dsh-seerfar-open-api/use-this-package/failures:
+  en: 980f264478d8bc5a
+  zh: ac33cb9999425000
+/deepseek-ai-dsh-seerfar-open-api/understand-the-implementation:
+  en: ee4615a04fa6503d
+  zh: ee2c5fb2204a43cf
+/deepseek-ai-dsh-seerfar-open-api/understand-the-implementation/design-philosophy:
+  en: 79c17021133da7e8
+  zh: 79a04838125f7b1f
+/deepseek-ai-dsh-seerfar-open-api/understand-the-implementation/source-map:
+  en: 47889d7fd1bd36f7
+  zh: 2e0b2e8fb97eba5d
+/deepseek-ai-dsh-seerfar-open-api/further-exploration:
+  en: bd7066aaeba818b0
+  zh: 990f565042317542
+/deepseek-ai-dsh-seerfar-open-api/model-experience:
+  en: d6b80327850ab69e
+  zh: aebd1826d35b429b
+/deepseek-ai-dsh-seerfar-open-api/model-experience/kv-cache-effect:
+  en: 40ff3b9155ccb870
+  zh: 2de863ed7690e3ef
+/deepseek-ai-dsh-seerfar-open-api/known-limitations-and-deferred-work:
+  en: c03680b36d88264c
+  zh: c664fce8615e4523
+/deepseek-ai-dsh-seerfar-open-api/known-limitations-and-deferred-work/dev-note:
+  en: 40ad436193bfaf5c
+  zh: 40bdcd489a4247b3

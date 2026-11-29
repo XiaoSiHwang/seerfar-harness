@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "API aberta Seerfar",
+    "description": "Envia requisições da API aberta Seerfar com a chave configurada, recusa redirecionamentos em chamadas com chave e informa os erros do fornecedor sem alterações."
+  }
+}

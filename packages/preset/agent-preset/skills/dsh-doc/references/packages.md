@@ -432,6 +432,13 @@ Every package below exports a Cordis plugin that a bundle patch can name in a Lo
 |---|---|---|
 | `@deepseek-ai/dsh-sdk-jsonrpc-server` | yes | Stdio JSON-RPC server plugin for out-of-process DeepSeek Harness SDK clients |
 
+## seerfar
+
+| Package | Config | Description |
+|---|---|---|
+| `@deepseek-ai/dsh-seerfar-open-api` | yes | Seerfar Open API provider for ctx.seerfar: Ozon and Wildberries marketplace queries over HTTP with credential and credit accounting |
+| `@deepseek-ai/dsh-tool-seerfar` | no | Model tools that read Seerfar marketplace estimates for Ozon and Wildberries |
+
 ## session
 
 | Package | Config | Description |

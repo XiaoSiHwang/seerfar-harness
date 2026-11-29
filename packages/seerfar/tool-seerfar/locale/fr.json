@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Radar de marché Seerfar",
+    "description": "Classe les catégories, les produits et la demande de recherche sur Ozon et Wildberries à partir des estimations Seerfar, en nommant la plateforme, la requête et le mois d'observation de chaque chiffre."
+  }
+}

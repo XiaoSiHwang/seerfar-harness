@@ -89,6 +89,8 @@ import SandboxPolicy from '@deepseek-ai/dsh-sandbox-policy'
 import McpResources from '@deepseek-ai/dsh-mcp-resources'
 import * as ToolSubagent from '@deepseek-ai/dsh-tool-subagent'
 import * as ToolSubagentOar from '@deepseek-ai/dsh-experimental-tool-subagent-oar'
+import * as ToolSeerfar from '@deepseek-ai/dsh-tool-seerfar'
+import SeerfarOpenApi from '@deepseek-ai/dsh-seerfar-open-api'
 import * as ToolWeb from '@deepseek-ai/dsh-tool-web'
 import WorkflowEngine from '@deepseek-ai/dsh-workflow'
 import type { WorkflowRun, WorkflowStartRequest } from '@deepseek-ai/dsh-workflow'
@@ -796,6 +798,25 @@ const TOOL_PACKAGES: ToolPackage[] = [
     },
     note:
       'web_search and web_fetch keep provider selection behind ctx.web so model-visible schemas stay stable across backend swaps.',
+  },
+  {
+    pkg: '@deepseek-ai/dsh-tool-seerfar',
+    dir: 'tool-seerfar',
+    source: 'packages/seerfar/tool-seerfar/src/index.ts',
+    requires: ['ctx.tools', 'ctx.seerfar'],
+    writes: ['tool/call', 'tool/result'],
+    async mount(ctx) {
+      // The provider resolves its credential per call, so a schema harvest
+      // needs no key; only the gateway service has to exist.
+      await ctx.plugin(SeerfarOpenApi, {
+        baseUrl: 'https://api.seerfar.cn',
+        apiKeyEnv: 'SEERFAR_API_KEY',
+        timeoutMs: 30_000,
+      })
+      await ctx.plugin(ToolSeerfar)
+    },
+    note:
+      'The six tools project vendor rows onto decision columns; the query arguments are the only model-visible knobs, and each result names the platform, query, and observation window.',
   },
 ]
 
