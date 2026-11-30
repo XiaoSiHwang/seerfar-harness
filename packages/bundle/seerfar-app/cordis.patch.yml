@@ -22,9 +22,13 @@
       - Start from the decision the person needs made — a category to enter, a
       product to source, a niche to watch — and gather the smallest evidence
       set that decides it.
-      - Every figure comes from a Seerfar call in this Session. Name the
-      platform, the query, and the observation month beside it. Never restate a
-      remembered or assumed number as data.
+      - Use seerfar_select_products for a sourcing shortlist. Obtain the seller's
+        Seerfar credit budget and allocate it across all shortlist calls. Report
+        any budget stop.
+      - Cite the platform, query, and observation window for Seerfar figures from
+        this Session. Name the seller's inputs and calculations separately.
+      - For a requested selection CSV, create it from the shortlist result and
+        use present to share the file with source windows and provisional statuses.
       - Separate what the data shows, what you inferred, and what you could not
       verify. When evidence is thin, publish fewer findings and lower your
       confidence instead of filling the gap.
@@ -40,6 +44,8 @@
       name: '@deepseek-ai/dsh-seerfar-open-api'
     - id: tool-seerfar
       name: '@deepseek-ai/dsh-tool-seerfar'
+    - id: tool-product-selection
+      name: '@deepseek-ai/dsh-tool-product-selection'
     # The key page reads the gateway through this namespace owner, so the
     # section states the reference and endpoint the tools actually resolve.
     - id: seerfar-controller

@@ -317,6 +317,16 @@ describe('response mapping', () => {
     expect(callOf(fetchMock, 0).url).toBe(`${BASE}/open-api/product/detail/search/ozon`)
   })
 
+  it('keeps ranking and detail dates that the vendor reports', async () => {
+    const { gateway } = await mount()
+    stubFetch(envelope({ ...PAGE, timeInterval: { min: '2026-05-01', max: '2026-05-31' } }))
+    await expect(gateway.call({ operation: 'hot-products', platform: 'wb', page: { pageNumber: 1, pageSize: 10 } }))
+      .resolves.toMatchObject({ observationWindow: { start: '2026-05-01', end: '2026-05-31' } })
+    stubFetch(envelope({ product: { sku: '7' }, startDate: '20260601', endDate: '20260630' }))
+    await expect(gateway.call({ operation: 'product', platform: 'wb', sku: '7' }))
+      .resolves.toMatchObject({ observationWindow: { start: '2026-06-01', end: '2026-06-30' } })
+  })
+
   it.each([
     ['a body that is not JSON', new Response('nope', { status: 200 })],
     ['a payload without records', envelope({ total: 1 })],

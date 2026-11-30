@@ -73,6 +73,35 @@
   background: var(--dsw-alias-settings-card-fill);
 }
 
+.quotaHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.quotaValues {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr));
+  gap: 16px;
+  margin: 0;
+}
+
+.quotaValues dt {
+  color: var(--dsw-alias-label-tertiary);
+  font-size: 13px;
+  line-height: 20px;
+}
+
+.quotaValues dd {
+  margin: 4px 0 0;
+  overflow-wrap: anywhere;
+  font-size: 18px;
+  line-height: 28px;
+  font-weight: 500;
+}
+
 .stored {
   display: flex;
   align-items: center;

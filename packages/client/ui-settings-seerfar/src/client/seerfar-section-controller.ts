@@ -68,6 +68,7 @@ export class SeerfarSectionController {
   })
 
   private disposed = false
+  private generation = 0
 
   /** @param ctx - page context whose `remote.seerfar` and `remote.credentials` namespaces answer. */
   constructor(private readonly ctx: Context) {}
@@ -83,16 +84,17 @@ export class SeerfarSectionController {
    * @returns a promise settled once the key state is published; a started test keeps running.
    */
   async load(): Promise<void> {
+    const generation = ++this.generation
+    this.store.update((draft) => { draft.connection = { kind: 'idle' } })
     const described = await this.ctx.remote.seerfar.describe()
-    if (this.disposed) return
+    if (this.disposed || generation !== this.generation) return
     if (!described.ok) {
       this.store.update((draft) => { draft.failure = 'load' })
       return
     }
     const target = described.value
     const credentials = await this.ctx.remote.credentials.describe([target.apiKeyEnv])
-    // oxlint-disable-next-line typescript/no-unnecessary-condition -- dispose() can run during the await.
-    if (this.disposed) return
+    if (this.disposed || generation !== this.generation) return
     if (!credentials.ok) {
       this.store.update((draft) => { draft.failure = 'load' })
       return
@@ -138,9 +140,10 @@ export class SeerfarSectionController {
    * @returns a promise settled once the outcome is published.
    */
   async probe(): Promise<void> {
+    const generation = ++this.generation
     this.store.update((draft) => { draft.connection = { kind: 'running' } })
     const probed = await this.ctx.remote.seerfar.probe()
-    if (this.disposed) return
+    if (this.disposed || generation !== this.generation) return
     this.store.update((draft) => {
       draft.connection = probed.ok
         ? connectionOf(probed.value)
@@ -148,7 +151,10 @@ export class SeerfarSectionController {
     })
   }
 
-  /** Hand the section its observable state and the actions it dispatches. */
+  /**
+   * Hand the section its observable state and actions.
+   * @returns the state and actions the section renders.
+   */
   inject(): SeerfarSectionInjected {
     return {
       hooks: { snapshot: this.store },

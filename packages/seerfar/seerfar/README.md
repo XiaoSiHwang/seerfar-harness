@@ -47,6 +47,8 @@ Mount exactly one provider before any consumer calls the service; a second provi
 | `product` | `platform`, `sku`, `dateRange` | `{ kind: 'product', product }` |
 | `sales-trend` | `platform`, `sku` | `{ kind: 'trend', points }` |
 
+Page and product results may include `observationWindow` with `start` and `end` as `YYYY-MM-DD` strings. The window identifies the dates the provider reported.
+
 ### Platform, filters, and pages
 
 `SeerfarPlatform` is `'wb' | 'ozon'`; `quota` takes no platform because the Open API reports one balance per key. `filters` maps a vendor filter field to `{ min?, max? }` and is passed through without renaming, so the field names are the vendor's. `page` defaults are the provider's decision, not the seam's; the Open API provider sends `pageNumber: 1` and `pageSize: 100` when a query omits them.

@@ -9,7 +9,7 @@ English | [中文](README.zh.md)
 
 ## Summary
 
-The `seerfar/` packages let models ask Ozon and Wildberries marketplace questions through Seerfar: category demand, ranked products, market keywords, one product, its monthly sales trend, and the credit balance that pays for the calls. The family splits into a query seam, one Open API provider, and six model-facing tools; the bundle in `bundle/seerfar-app` composes them with the analyst persona. Use it for read-only market research, not for listing, pricing, or stock changes, and treat every figure as a vendor estimate rather than audited sales.
+The `seerfar/` packages let models ask Ozon and Wildberries marketplace questions through Seerfar: category demand, ranked products, market keywords, one product, its monthly sales trend, and the credit balance that pays for the calls. The family splits into a query seam, one Open API provider, and packages for market research and sourcing; the bundle in `bundle/seerfar-app` composes them with the analyst persona. Use it for read-only market research, not for listing, pricing, or stock changes, and treat every figure as a vendor estimate rather than audited sales.
 
 ## Table of Contents
 
@@ -22,13 +22,14 @@ The `seerfar/` packages let models ask Ozon and Wildberries marketplace question
 <a id="packages"></a>
 ## Packages
 
-Three packages play the Seerfar roles; the bundle that composes them lives in [`bundle/`](../bundle/README.md).
+The [Seerfar bundle](../bundle/seerfar-app/README.md) composes these packages.
 
 | Package | Role | ctx key |
 |---|---|---|
 | [`seerfar/`](seerfar/README.md) | Marketplace-query service: one `call()` over the query and result unions, plus `SeerfarError` | `ctx.seerfar` |
 | [`seerfar-open-api/`](seerfar-open-api/README.md) | Serves the service over the Seerfar Open API with a per-call credential reference | provides `ctx.seerfar` |
 | [`tool-seerfar/`](tool-seerfar/README.md) | Exposes six read-only market tools with projected columns and a source line | registers on `ctx.tools` |
+| [`tool-product-selection/`](tool-product-selection/README.md) | Builds a sourcing shortlist within a credit budget and calculates RUB purchase-price ceilings | registers on `ctx.tools` |
 
 -----
 
@@ -38,6 +39,7 @@ Three packages play the Seerfar roles; the bundle that composes them lives in [`
 Start with the seam, then the tool schemas the model sees.
 
 - [Seerfar seam README](seerfar/README.md) — every query field, result kind, and error code.
+- [Tools subsystem](../../docs/subsystems/tools.md) — tool registration, execution, and Session results.
 - [Generated tool catalog](../../docs/tool-catalog.md#deepseek-aidsh-tool-seerfar) — the exact tool schemas, defaults, and descriptions.
 - [Seerfar Open API documentation](http://doc.seerfar.cn) — the vendor's request and response fields.
 

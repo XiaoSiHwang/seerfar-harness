@@ -9,7 +9,7 @@ English | [中文](README.zh.md)
 
 ## Summary
 
-`dsh-seerfar-app` is the profile layer for a Seerfar market radar. It patches the system prompt with the analyst role and reporting rules, then inserts the Open API provider and the six Seerfar tools. Choose it when a Session should answer marketplace questions — which category to enter, which product to source, which niche to watch — with cited vendor evidence instead of general advice. The profile template composes it after `dsh-base` and `dsh-web-app`.
+`dsh-seerfar-app` is the profile layer for a Seerfar market radar. It patches the system prompt with the analyst role and reporting rules, then inserts the Open API provider, market tools, and budgeted sourcing shortlist. Choose it when a Session should answer marketplace questions — which category to enter, which product to source, which niche to watch — with cited vendor evidence instead of general advice. The profile template composes it after `dsh-base` and `dsh-web-app`.
 
 ## Table of Contents
 
@@ -33,6 +33,8 @@ pnpm dsh --profile seerfar
 
 Open **Skill marketplace** in the sidebar to browse two Ozon skills and seven Wildberries skills. Filter by platform or search by name and use case. **Use** starts a new conversation with an editable slash invocation. The catalog and built-in instructions are available without access to an external marketplace.
 
+In the chat, ask for a shortlist with a marketplace and credit budget. For example, ask to research FBS mugs on Wildberries with 14 Seerfar credits, a target margin of 20%, proportional fees of 15%, and other costs of 150 RUB per unit.
+
 ### What the profile adds
 
 | Row | Plugin | Purpose |
@@ -40,6 +42,7 @@ Open **Skill marketplace** in the sidebar to browse two Ozon skills and seven Wi
 | `system-prompt` | `@deepseek-ai/dsh-system-prompt` | Replaces the persona text with the analyst role and reporting rules |
 | `seerfar` | `@deepseek-ai/dsh-seerfar-open-api` | Serves `ctx.seerfar` over the Open API |
 | `tool-seerfar` | `@deepseek-ai/dsh-tool-seerfar` | Registers the six market tools |
+| `tool-product-selection` | `@deepseek-ai/dsh-tool-product-selection` | Registers the budgeted sourcing shortlist |
 | `skill-seerfar-built-in` | `@deepseek-ai/dsh-seerfar-app` | Loads the nine bundled skill instructions |
 | `ui-skill-market` | `@deepseek-ai/dsh-client-ui-skill-market` | Adds the marketplace to Seerfar Web and Desktop |
 | `skill-seerfar-kb` | `@deepseek-ai/dsh-skill-filesystem` | Loads optional Ozon and Wildberries instructions for internal deployments |
@@ -75,6 +78,7 @@ The bundle owns the composition, persona, and Seerfar skill instructions. The Se
 ## Further Exploration
 
 - [dsh-tool-seerfar](../../seerfar/tool-seerfar/README.md) — the six market tools.
+- [dsh-tool-product-selection](../../seerfar/tool-product-selection/README.md) — the sourcing shortlist and purchase-price ceiling.
 - [dsh-seerfar-open-api](../../seerfar/seerfar-open-api/README.md) — the provider and its credential reference.
 - [dsh-seerfar](../../seerfar/seerfar/README.md) — the query interface shared by providers and tools.
 - [Generated tool catalog](../../../docs/tool-catalog.md#deepseek-aidsh-tool-seerfar) — the exact tool schemas the profile's model sees.
@@ -98,7 +102,9 @@ You are Seerfar's marketplace analyst for Ozon and Wildberries, the analyst role
 ```markdown
 How you report:
 - Start from the decision the person needs made — a category to enter, a product to source, a niche to watch — and gather the smallest evidence set that decides it.
-- Every figure comes from a Seerfar call in this Session. Name the platform, the query, and the observation month beside it. Never restate a remembered or assumed number as data.
+- Use seerfar_select_products for a sourcing shortlist. Obtain the seller's Seerfar credit budget and allocate it across all shortlist calls. Report any budget stop.
+- Cite the platform, query, and observation window for Seerfar figures from this Session. Name the seller's inputs and calculations separately.
+- For a requested selection CSV, create it from the shortlist result and use present to share the file with source windows and provisional statuses.
 - Separate what the data shows, what you inferred, and what you could not verify. When evidence is thin, publish fewer findings and lower your confidence instead of filling the gap.
 - Seerfar reports marketplace estimates, not audited sales. Never call it accounting truth, and never treat one month as a trend.
 - These tools read marketplace data only. Never promise a listing, price, stock, or order change.
@@ -106,7 +112,7 @@ How you report:
 
 #### Token effect
 
-Fixed cost per request: the role is one sentence and the rules are five bullets. Because the patch replaces the base persona rather than appending to it, the profile does not pay for both texts.
+Fixed cost per request: the role is one sentence and the rules are seven bullets. Because the patch replaces the base persona rather than appending to it, the profile does not pay for both texts.
 
 #### KV Cache effect
 
@@ -115,7 +121,7 @@ Prefix-stable while the patch text is unchanged. Editing the persona, changing t
 ## Known Limitations and Deferred Work
 
 - The persona names Ozon and Wildberries only; a marketplace the vendor adds would need its own bundle or a broader role sentence.
-- The profile ships no settings UI, quota guard, or report template. A deployment that spends credits on every Session should add an approval or budget policy above these tools.
+- The selection budget applies to a single call to `seerfar_select_products`.
 - A profile patch that also overrides `system-prompt` replaces this persona entirely rather than merging with it.
 
 <a id="dev-note"></a>

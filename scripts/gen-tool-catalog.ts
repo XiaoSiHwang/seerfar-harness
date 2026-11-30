@@ -89,6 +89,7 @@ import SandboxPolicy from '@deepseek-ai/dsh-sandbox-policy'
 import McpResources from '@deepseek-ai/dsh-mcp-resources'
 import * as ToolSubagent from '@deepseek-ai/dsh-tool-subagent'
 import * as ToolSubagentOar from '@deepseek-ai/dsh-experimental-tool-subagent-oar'
+import * as ToolProductSelection from '@deepseek-ai/dsh-tool-product-selection'
 import * as ToolSeerfar from '@deepseek-ai/dsh-tool-seerfar'
 import SeerfarOpenApi from '@deepseek-ai/dsh-seerfar-open-api'
 import * as ToolWeb from '@deepseek-ai/dsh-tool-web'
@@ -798,6 +799,18 @@ const TOOL_PACKAGES: ToolPackage[] = [
     },
     note:
       'web_search and web_fetch keep provider selection behind ctx.web so model-visible schemas stay stable across backend swaps.',
+  },
+  {
+    pkg: '@deepseek-ai/dsh-tool-product-selection',
+    dir: 'tool-product-selection',
+    source: 'packages/seerfar/tool-product-selection/src/index.ts',
+    requires: ['ctx.tools', 'ctx.seerfar'],
+    writes: ['tool/call', 'tool/result'],
+    async mount(ctx) {
+      await ctx.plugin(SeerfarOpenApi)
+      await ctx.plugin(ToolProductSelection)
+    },
+    note: 'The shortlist requires a credit budget, reports verification gaps, and calculates purchase ceilings from seller costs.',
   },
   {
     pkg: '@deepseek-ai/dsh-tool-seerfar',

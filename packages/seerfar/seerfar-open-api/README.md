@@ -58,6 +58,8 @@ The key is read through the credential store on every call, so a stored credenti
 
 A POST body carries every field the vendor accepts for that operation, with `null`, `[]`, or `''` for the ones the query did not set, because the vendor treats an absent field and an empty one differently for filters. `page` defaults to `{ pageNumber: 1, pageSize: 100 }`; the vendor caps `pageSize` at 100.
 
+Page and product results carry an observation window when the vendor returns both dates. Compact Wildberries dates are normalized to `YYYY-MM-DD`.
+
 ### Failures
 
 | Code | Cause |

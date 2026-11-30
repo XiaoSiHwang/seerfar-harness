@@ -9,7 +9,7 @@ kind: "package-bundle"
 
 ## 概述
 
-`dsh-seerfar-app` 是 Seerfar 市场雷达的 profile 层。它把分析角色与报告规则补丁进系统提示，然后插入 Open API 提供方与六个 Seerfar 工具。当 Session 需要以带引用的厂商证据——而不是泛泛建议——回答市场问题（进入哪个类目、采购哪个商品、关注哪个细分）时选择它。profile 模板把它排在 `dsh-base` 与 `dsh-web-app` 之后组合。
+`dsh-seerfar-app` 是 Seerfar 市场雷达的 profile 层。它把分析角色与报告规则补丁进系统提示，然后插入 Open API 提供方、市场工具和按预算执行的选品工具。当 Session 需要以带引用的厂商证据——而不是泛泛建议——回答市场问题（进入哪个类目、采购哪个商品、关注哪个细分）时选择它。profile 模板把它排在 `dsh-base` 与 `dsh-web-app` 之后组合。
 
 ## 目录
 
@@ -33,6 +33,8 @@ pnpm dsh --profile seerfar
 
 从侧栏打开**技能市场**，可浏览 2 个 Ozon 技能和 7 个 Wildberries 技能。可按平台筛选，也可搜索名称和用途。点击**使用**会打开新会话，预填可编辑的斜杠调用。目录和内置技能指引无需连接外部市场。
 
+在聊天中说明要选品的平台与积分预算。例如，使用 14 个 Seerfar 积分筛选 Wildberries FBS 水杯，目标利润率 20%，比例费用率 15%，每件其他费用 150 卢布。
+
 ### Profile 增加的内容
 
 | 行 | 插件 | 用途 |
@@ -40,6 +42,7 @@ pnpm dsh --profile seerfar
 | `system-prompt` | `@deepseek-ai/dsh-system-prompt` | 用分析角色与报告规则替换人设文本 |
 | `seerfar` | `@deepseek-ai/dsh-seerfar-open-api` | 基于 Open API 提供 `ctx.seerfar` |
 | `tool-seerfar` | `@deepseek-ai/dsh-tool-seerfar` | 注册六个市场工具 |
+| `tool-product-selection` | `@deepseek-ai/dsh-tool-product-selection` | 注册按预算执行的选品工具 |
 | `skill-seerfar-built-in` | `@deepseek-ai/dsh-seerfar-app` | 加载随包分发的 9 个技能指引 |
 | `ui-skill-market` | `@deepseek-ai/dsh-client-ui-skill-market` | 为 Seerfar Web 和 Desktop 添加技能市场 |
 | `skill-seerfar-kb` | `@deepseek-ai/dsh-skill-filesystem` | 为内部部署加载可选的 Ozon 和 Wildberries 技能指引 |
@@ -75,6 +78,7 @@ pnpm dsh --profile seerfar
 ## 进一步探索
 
 - [dsh-tool-seerfar](../../seerfar/tool-seerfar/README.zh.md)——六个市场工具。
+- [dsh-tool-product-selection](../../seerfar/tool-product-selection/README.zh.md)——候选清单与采购价上限。
 - [dsh-seerfar-open-api](../../seerfar/seerfar-open-api/README.zh.md)——提供方及其凭据引用。
 - [dsh-seerfar](../../seerfar/seerfar/README.zh.md)——提供方与工具共享的查询接口。
 - [生成工具目录](../../../docs/tool-catalog.zh.md#deepseek-aidsh-tool-seerfar)——profile 的模型看到的精确工具 schema。
@@ -99,7 +103,9 @@ You are Seerfar's marketplace analyst for Ozon and Wildberries, the analyst role
 ```markdown
 How you report:
 - Start from the decision the person needs made — a category to enter, a product to source, a niche to watch — and gather the smallest evidence set that decides it.
-- Every figure comes from a Seerfar call in this Session. Name the platform, the query, and the observation month beside it. Never restate a remembered or assumed number as data.
+- Use seerfar_select_products for a sourcing shortlist. Obtain the seller's Seerfar credit budget and allocate it across all shortlist calls. Report any budget stop.
+- Cite the platform, query, and observation window for Seerfar figures from this Session. Name the seller's inputs and calculations separately.
+- For a requested selection CSV, create it from the shortlist result and use present to share the file with source windows and provisional statuses.
 - Separate what the data shows, what you inferred, and what you could not verify. When evidence is thin, publish fewer findings and lower your confidence instead of filling the gap.
 - Seerfar reports marketplace estimates, not audited sales. Never call it accounting truth, and never treat one month as a trend.
 - These tools read marketplace data only. Never promise a listing, price, stock, or order change.
@@ -107,7 +113,7 @@ How you report:
 
 #### Token 影响
 
-每个请求的固定成本：角色是一句话，规则是五条要点。由于补丁替换基础人设而非追加，profile 不会同时为两段文本付费。
+每个请求的固定成本：角色是一句话，规则是七条要点。由于补丁替换基础人设而非追加，profile 不会同时为两段文本付费。
 
 #### KV Cache effect
 
@@ -117,7 +123,7 @@ How you report:
 ## 已知限制与延期工作
 
 - 人设只提到 Ozon 与 Wildberries；厂商新增市场需要单独的 bundle 或更宽泛的角色句。
-- profile 不附带设置 UI、额度守卫或报告模板。每个 Session 都消耗积分的部署，应在这些工具之上增加审批或预算策略。
+- 每次选品的预算仅适用于该次 `seerfar_select_products` 调用。
 - 同时覆写 `system-prompt` 的 profile 补丁会整体替换此人设，而不是与之合并。
 
 <a id="dev-note"></a>

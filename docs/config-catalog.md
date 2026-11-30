@@ -5480,6 +5480,31 @@ export interface Config {
 ```
 <!-- END GENERATED config-catalog:@deepseek-ai/dsh-tool-present -->
 
+<!-- BEGIN GENERATED config-catalog:@deepseek-ai/dsh-tool-product-selection -->
+<a id="deepseek-aidsh-tool-product-selection"></a>
+
+## `@deepseek-ai/dsh-tool-product-selection`
+
+- `inject`: `tools` · `seerfar`
+- `source`: [`packages/seerfar/tool-product-selection/src/selection.ts:8`](../packages/seerfar/tool-product-selection/src/selection.ts)
+
+```ts config-catalog
+/** Deployment settings used by one selection run. */
+export interface SelectionPolicy {
+  /** Credits reserved for one ranking request. */
+  readonly rankingCredits: number
+  /** Credits reserved for one product detail request. */
+  readonly detailCredits: number
+  /** Credits reserved for one monthly trend request. */
+  readonly trendCredits: number
+  /** Maximum rows to examine from the first ranking page. */
+  readonly pageSize: number
+  /** Wall-clock limit in milliseconds for the complete selection run. */
+  readonly timeoutMs: number
+}
+```
+<!-- END GENERATED config-catalog:@deepseek-ai/dsh-tool-product-selection -->
+
 <!-- BEGIN GENERATED config-catalog:@deepseek-ai/dsh-tool-pwsh -->
 <a id="deepseek-aidsh-tool-pwsh"></a>
 
@@ -6204,6 +6229,7 @@ These load from a `cordis.yml` entry with no `config:` block; they declare no co
 | `@deepseek-ai/dsh-agent` | `sessionProjections` | [`packages/core/agent/src/index.ts`](../packages/core/agent/src/index.ts) |
 | `@deepseek-ai/dsh-api-remote-access` | — | [`packages/api/remote-access/src/index.ts`](../packages/api/remote-access/src/index.ts) |
 | `@deepseek-ai/dsh-api-remotes` | `typertGateway` | [`packages/api/remotes/src/index.ts`](../packages/api/remotes/src/index.ts) |
+| `@deepseek-ai/dsh-api-seerfar-controller` | `seerfar` | [`packages/api/seerfar-controller/src/index.ts`](../packages/api/seerfar-controller/src/index.ts) |
 | `@deepseek-ai/dsh-authorization` | `credentials` | [`packages/credentials/authorization/src/index.ts`](../packages/credentials/authorization/src/index.ts) |
 | `@deepseek-ai/dsh-browser-use` | — | [`packages/browser-use/browser-use/src/index.ts`](../packages/browser-use/browser-use/src/index.ts) |
 | `@deepseek-ai/dsh-client-config` | — | [`packages/client/config/src/index.ts`](../packages/client/config/src/index.ts) |
@@ -6257,6 +6283,7 @@ These load from a `cordis.yml` entry with no `config:` block; they declare no co
 | `@deepseek-ai/dsh-client-ui-settings` | — | [`packages/client/ui-settings/src/index.ts`](../packages/client/ui-settings/src/index.ts) |
 | `@deepseek-ai/dsh-client-ui-settings-agent-loop` | — | [`packages/client/ui-settings-agent-loop/src/index.ts`](../packages/client/ui-settings-agent-loop/src/index.ts) |
 | `@deepseek-ai/dsh-client-ui-settings-general` | — | [`packages/client/ui-settings-general/src/index.ts`](../packages/client/ui-settings-general/src/index.ts) |
+| `@deepseek-ai/dsh-client-ui-settings-seerfar` | — | [`packages/client/ui-settings-seerfar/src/index.ts`](../packages/client/ui-settings-seerfar/src/index.ts) |
 | `@deepseek-ai/dsh-client-ui-settings-session-log` | — | [`packages/client/ui-settings-session-log/src/index.ts`](../packages/client/ui-settings-session-log/src/index.ts) |
 | `@deepseek-ai/dsh-client-ui-settings-shell` | — | [`packages/client/ui-settings-shell/src/index.ts`](../packages/client/ui-settings-shell/src/index.ts) |
 | `@deepseek-ai/dsh-client-ui-settings-subagent` | — | [`packages/client/ui-settings-subagent/src/index.ts`](../packages/client/ui-settings-subagent/src/index.ts) |

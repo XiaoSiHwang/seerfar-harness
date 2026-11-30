@@ -1,6 +1,7 @@
 /** Recorded-session replay through the shipped headless `dsh` profile. */
 
 import { startHttpMcpFixture } from '../../packages/mcp/mcp-client/tests/http-fixture.ts'
+import { startSeerfarFixture } from './seerfar-fixture.ts'
 import { chmod, cp, copyFile, mkdir, mkdtemp, readFile, readdir, realpath, rm, symlink, utimes, writeFile } from 'node:fs/promises'
 import { existsSync } from 'node:fs'
 import { spawnSync } from 'node:child_process'
@@ -1438,8 +1439,10 @@ describe('headless recorded-session snapshots', () => {
       const locatorRoot = snapshotSpillRoot(fixturePath)
       const mcpDemo = ['plugin-manager-mcp', 'mcp-template-error', 'mcp-oauth-error', 'mcp-tool-loading', 'linear-plugin', 'notion-plugin', 'tencent-docs-plugin'].includes(scenario.name)
         ? await startHttpMcpFixture({ rejectToolCalls: scenario.name === 'mcp-template-error', authorizationFailure: scenario.name === 'mcp-oauth-error' }) : undefined
+      let seerfar: Awaited<ReturnType<typeof startSeerfarFixture>> | undefined
       let result: Awaited<ReturnType<typeof runLoaderSmoke>>
       try {
+        if (scenario.name === 'seerfar-product-selection') seerfar = await startSeerfarFixture()
         result = await runLoaderSmoke({
           label: `${scenario.name} headless snapshot`,
           tempDirPrefix: 'dsh-log-snap-',
@@ -1485,6 +1488,7 @@ describe('headless recorded-session snapshots', () => {
             NODE_OPTIONS: [process.env.NODE_OPTIONS, '--disable-warning=ExperimentalWarning'].filter(Boolean).join(' '),
             DSH_TELEMETRY_DISABLED: '1',
             ...(mcpDemo === undefined ? {} : { DSH_MCP_DEMO_URL: mcpDemo.url }),
+            ...(seerfar === undefined ? {} : { SEERFAR_BASE_URL: seerfar.url, SEERFAR_API_KEY: 'snapshot-key' }),
           },
           prepare: async (cwd) => {
             if (scenario.manifest.workspace?.parent === 'outside-temp') assertWorkspaceOutsideTemp(cwd)
@@ -1673,6 +1677,13 @@ describe('headless recorded-session snapshots', () => {
             if (scenario.name === 'worktree') {
               await verifyWorktree(actualLogs[0]!.content, await realpath(cwd))
             }
+            if (seerfar !== undefined) {
+              expect(seerfar.calls).toEqual([
+                '/open-api/productReport/search/wb',
+                '/open-api/product/detail/search/wb',
+                '/open-api/product/monthlySalesTrend/wb',
+              ])
+            }
             if (scenario.name === 'worktree-commit') verifyWorktreeCommit(await realpath(cwd))
             finalWorkspace = await captureWorkspaceSnapshot(cwd, {
               ignoredRootEntries: ignoredWorkspaceEntries,
@@ -1685,6 +1696,7 @@ describe('headless recorded-session snapshots', () => {
         })
       } finally {
         await mcpDemo?.close()
+        await seerfar?.close()
         await rm(spillRoot, { recursive: true, force: true })
       }
 

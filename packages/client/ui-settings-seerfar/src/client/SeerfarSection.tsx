@@ -74,6 +74,7 @@ export function SeerfarSection(props: SeerfarSectionProps): ReactNode {
               onRemove={() => { void remove() }}
             />
             <ConnectionCard t={t} target={state.target} connection={state.connection} onProbe={() => { void probe() }} />
+            <QuotaCard t={t} connection={state.connection} configured={state.key.configured} onProbe={() => { void probe() }} />
           </>
         )}
     </div>
@@ -195,26 +196,45 @@ function ConnectionStatus({ t, connection }: { readonly t: SectionText; readonly
         </p>
       )
     case 'quota':
-      return <QuotaLine t={t} credits={connection.credits} />
+      return <p className={styles.success}>{t('testSucceeded')}</p>
     /* v8 ignore next -- SeerfarConnection is a closed union; every kind is handled above. */
     default:
       return assertNever(connection)
   }
 }
 
-/**
- * Credits reported by the quota endpoint.
- * @param props - section copy and the reported credits.
- * @returns the success line with both quota rows.
- */
-function QuotaLine({ t, credits }: { readonly t: SectionText; readonly credits: SeerfarCreditsView }): ReactNode {
+/** Paid credits for the configured key; refreshed by the same quota request as the connection test. */
+function QuotaCard({ t, connection, configured, onProbe }: {
+  readonly t: SectionText
+  readonly connection: SeerfarConnection
+  readonly configured: boolean
+  readonly onProbe: () => void
+}): ReactNode {
   return (
-    <p className={styles.success}>
-      {t('testSucceeded')}
-      <br />
-      {t('quotaCredits', { used: credits.creditUsed, limit: credits.creditLimit })}
-      <br />
-      {t('quotaFreeMonth', { used: credits.freeCreditUsedMonth, limit: credits.freeCreditLimitMonth })}
-    </p>
+    <section className={styles.group}>
+      <div className={styles.quotaHeader}>
+        <h3 className={styles.groupTitle}>{t('quotaSection')}</h3>
+        <Button variant="outline" size="sm" disabled={!configured || connection.kind === 'running'} onClick={onProbe}>
+          {connection.kind === 'running' ? t('testing') : t('quotaRefresh')}
+        </Button>
+      </div>
+      <div className={styles.card} aria-live="polite">
+        {connection.kind === 'quota' ? <QuotaValues t={t} credits={connection.credits} />
+          : connection.kind === 'failed' ? <p className={styles.error}>{t('quotaFailed')}</p>
+            : connection.kind === 'running' ? <p className={styles.note}>{t('testing')}</p>
+              : <p className={styles.note}>{t('testMissing')}</p>}
+      </div>
+    </section>
+  )
+}
+
+/** Display the paid quota fields without the deprecated monthly free-credit fields. */
+function QuotaValues({ t, credits }: { readonly t: SectionText; readonly credits: SeerfarCreditsView }): ReactNode {
+  return (
+    <dl className={styles.quotaValues}>
+      <div><dt>{t('quotaTotal')}</dt><dd>{credits.creditLimit.toLocaleString()}</dd></div>
+      <div><dt>{t('quotaUsed')}</dt><dd>{credits.creditUsed.toLocaleString()}</dd></div>
+      <div><dt>{t('quotaRemaining')}</dt><dd>{(credits.creditLimit - credits.creditUsed).toLocaleString()}</dd></div>
+    </dl>
   )
 }

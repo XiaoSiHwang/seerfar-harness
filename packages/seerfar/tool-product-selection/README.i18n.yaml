@@ -1,0 +1,43 @@
+# Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write packages/seerfar/tool-product-selection/README.md
+/:
+  en: ee673c41e2452a77
+  zh: 0839fbfe2aa4f672
+/deepseek-ai-dsh-tool-product-selection:
+  en: 29e03e0bd9e0697a
+  zh: 9366fa4e0e81b5f7
+/deepseek-ai-dsh-tool-product-selection/summary:
+  en: 70584354905ea229
+  zh: 1e798327a7394468
+/deepseek-ai-dsh-tool-product-selection/table-of-contents:
+  en: 9ec8f1322ffff4d4
+  zh: 1586c7e866d79e61
+/deepseek-ai-dsh-tool-product-selection/run-a-selection:
+  en: c35e218c4b8e680e
+  zh: 92f1a26877ea0197
+/deepseek-ai-dsh-tool-product-selection/read-the-shortlist:
+  en: dff32bbc7a4586e0
+  zh: c8edee9e2f8fa4e7
+/deepseek-ai-dsh-tool-product-selection/model-experience:
+  en: 215e7ba838619b7b
+  zh: a311da3843709f90
+/deepseek-ai-dsh-tool-product-selection/model-experience/tool-schemas:
+  en: 3039bc5e7a796b21
+  zh: 6b7a9eaf69c9ea53
+/deepseek-ai-dsh-tool-product-selection/model-experience/tool-schemas/what-the-model-sees:
+  en: fce2d8d43433823b
+  zh: 864b0f9bc3e72b89
+/deepseek-ai-dsh-tool-product-selection/model-experience/tool-schemas/token-effect:
+  en: c31e530e7404fc6a
+  zh: e31d9d21ce18bb97
+/deepseek-ai-dsh-tool-product-selection/model-experience/tool-schemas/kv-cache-effect:
+  en: 599e92c7883bb66a
+  zh: bd23f0c964bd52b3
+/deepseek-ai-dsh-tool-product-selection/known-limitations-and-deferred-work:
+  en: 6aedc0692eacf6e5
+  zh: ed6025b976a4b765
+/deepseek-ai-dsh-tool-product-selection/known-limitations-and-deferred-work/dev-note:
+  en: ff5fc60e578ced36
+  zh: be5dec8675a75bbe

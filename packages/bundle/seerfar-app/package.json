@@ -44,6 +44,7 @@
     "@deepseek-ai/dsh-seerfar": "workspace:*",
     "@deepseek-ai/dsh-seerfar-open-api": "workspace:*",
     "@deepseek-ai/dsh-skill-filesystem": "workspace:*",
+    "@deepseek-ai/dsh-tool-product-selection": "workspace:*",
     "@deepseek-ai/dsh-tool-seerfar": "workspace:*"
   },
   "peerDependencies": {

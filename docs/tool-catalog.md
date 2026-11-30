@@ -53,6 +53,7 @@ This table connects model-visible tool names to the plugin package and service s
 | `@deepseek-ai/dsh-tool-workflow` | `workflow` | `ctx.tools`, `ctx.workflowEngine`, `ctx.systemPrompt`, `a calling Agent (exec.agent parents the script children)` | `tool/call`, `tool/result` | - | - |
 | `@deepseek-ai/dsh-tool-workspace-dependencies` | `load_workspace_dependencies` | `ctx.tools` | `tool/call`, `tool/result` | - | - |
 | `@deepseek-ai/dsh-tool-web` | `web_fetch`, `web_search` | `ctx.tools`, `ctx.web`, `ctx.systemPrompt`, `ctx.agents` | `tool/call`, `tool/result` | - | web_search and web_fetch keep provider selection behind ctx.web so model-visible schemas stay stable across backend swaps. |
+| `@deepseek-ai/dsh-tool-product-selection` | `seerfar_select_products` | `ctx.tools`, `ctx.seerfar` | `tool/call`, `tool/result` | - | The shortlist requires a credit budget, reports verification gaps, and calculates purchase ceilings from seller costs. |
 | `@deepseek-ai/dsh-tool-seerfar` | `seerfar_category`, `seerfar_hot_products`, `seerfar_market_keywords`, `seerfar_product`, `seerfar_quota`, `seerfar_sales_trend` | `ctx.tools`, `ctx.seerfar` | `tool/call`, `tool/result` | - | The six tools project vendor rows onto decision columns; the query arguments are the only model-visible knobs, and each result names the platform, query, and observation window. |
 
 <a id="deepseek-aidsh-im"></a>
@@ -3116,6 +3117,105 @@ Search the web for current information. Returns an optional summary answer and a
 Source: [`packages/web/tool-web/src/index.ts`](../packages/web/tool-web/src/index.ts)
 
 web_search and web_fetch keep provider selection behind ctx.web so model-visible schemas stay stable across backend swaps.
+
+<a id="deepseek-aidsh-tool-product-selection"></a>
+
+## `@deepseek-ai/dsh-tool-product-selection`
+
+### `seerfar_select_products`
+
+Shortlist sourcing candidates on Ozon or Wildberries. Returns estimated demand, verification gaps, and a maximum RUB purchase price when seller costs are supplied.
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "platform": {
+      "type": "string",
+      "enum": [
+        "wb",
+        "ozon"
+      ]
+    },
+    "categoryId": {
+      "type": "string",
+      "description": "Seerfar category ID for this marketplace. Supply a category ID, a keyword, or both."
+    },
+    "keyword": {
+      "type": "string",
+      "description": "Marketplace search term, preferably in Russian."
+    },
+    "observationMonth": {
+      "type": "string",
+      "description": "Calendar month as YYYY-MM. Omit for the latest 30 days."
+    },
+    "fulfillment": {
+      "type": "string",
+      "description": "Required listing fulfillment code. Ozon supports FBO, FBS, RFBS, FBP, OZON. WB supports FBW, FBS, FBS_DOMESTIC, FBS_OVERSEAS, WB."
+    },
+    "minPriceRub": {
+      "type": "number",
+      "description": "Minimum observed selling price in RUB."
+    },
+    "maxPriceRub": {
+      "type": "number",
+      "description": "Maximum observed selling price in RUB."
+    },
+    "minSales": {
+      "type": "integer",
+      "description": "Minimum estimated units sold in the ranking window."
+    },
+    "maxReviews": {
+      "type": "integer",
+      "description": "Maximum review count for the ranked listing."
+    },
+    "limit": {
+      "type": "integer",
+      "description": "Maximum shortlisted products, from 1 to 10. Defaults to 5."
+    },
+    "maxCredits": {
+      "type": "integer",
+      "description": "Seller-approved Seerfar credits for this run, using configured per-request prices."
+    },
+    "maxCalls": {
+      "type": "integer",
+      "description": "Maximum vendor requests, including failed attempts. Defaults to one ranking request plus two requests per shortlisted product."
+    },
+    "costs": {
+      "type": "object",
+      "description": "Seller-provided assumptions per sold unit. Omit if unknown to get a research shortlist without a purchase-price ceiling.",
+      "additionalProperties": false,
+      "properties": {
+        "targetMarginBps": {
+          "type": "integer",
+          "description": "Target contribution profit as basis points of selling price, e.g. 2000 for 20%."
+        },
+        "variableCostBps": {
+          "type": "integer",
+          "description": "Total commission, advertising, taxes, and other costs proportional to selling price in basis points, e.g. 1500 for 15%."
+        },
+        "fixedCostRub": {
+          "type": "number",
+          "description": "Other cost per sold unit in RUB, including shipping, packing and expected returns. Exclude the purchase price and costs already in variableCostBps."
+        }
+      },
+      "required": [
+        "targetMarginBps",
+        "variableCostBps",
+        "fixedCostRub"
+      ]
+    }
+  },
+  "required": [
+    "platform",
+    "maxCredits"
+  ]
+}
+```
+
+Source: [`packages/seerfar/tool-product-selection/src/index.ts`](../packages/seerfar/tool-product-selection/src/index.ts)
+
+The shortlist requires a credit budget, reports verification gaps, and calculates purchase ceilings from seller costs.
 
 <a id="deepseek-aidsh-tool-seerfar"></a>
 

@@ -57,6 +57,7 @@
 | `@deepseek-ai/dsh-tool-workflow` | `workflow` | `ctx.tools`、`ctx.workflowEngine`、`ctx.systemPrompt`、`a calling Agent (exec.agent parents the script children)` | `tool/call`、`tool/result` | - | - |
 | `@deepseek-ai/dsh-tool-workspace-dependencies` | `load_workspace_dependencies` | `ctx.tools` | `tool/call`, `tool/result` | - | - |
 | `@deepseek-ai/dsh-tool-web` | `web_fetch`、`web_search` | `ctx.tools`、`ctx.web`、`ctx.systemPrompt`、`ctx.agents` | `tool/call`、`tool/result` | - | web_search 和 web_fetch 将提供方选择置于 ctx.web 之后，使模型可见 schema 在更换后端时保持稳定。 |
+| `@deepseek-ai/dsh-tool-product-selection` | `seerfar_select_products` | `ctx.tools`、`ctx.seerfar` | `tool/call`、`tool/result` | - | 按积分预算筛选候选，标出核验缺口，并按卖家成本计算采购价上限。 |
 | `@deepseek-ai/dsh-tool-seerfar` | `seerfar_category`、`seerfar_hot_products`、`seerfar_market_keywords`、`seerfar_product`、`seerfar_quota`、`seerfar_sales_trend` | `ctx.tools`、`ctx.seerfar` | `tool/call`、`tool/result` | - | 六个工具把厂商数据行投影为决策所需列；查询参数是模型唯一可见的控制项，每个结果都标出平台、查询与观测窗口。 |
 
 <a id="deepseek-aidsh-im"></a>
@@ -3123,6 +3124,105 @@ todo_write 是会话所有的状态；UI 将最新的 todo/write 事件渲染为
 来源：[`packages/web/tool-web/src/index.ts`](../packages/web/tool-web/src/index.ts)
 
 web_search 和 web_fetch 将提供方选择置于 ctx.web 之后，使模型可见 schema 在更换后端时保持稳定。
+
+<a id="deepseek-aidsh-tool-product-selection"></a>
+
+## `@deepseek-ai/dsh-tool-product-selection`
+
+### `seerfar_select_products`
+
+筛选 Ozon 或 Wildberries 的采购候选，返回估算需求与待补证据。卖家提供成本时，计算卢布采购价上限。
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "platform": {
+      "type": "string",
+      "enum": [
+        "wb",
+        "ozon"
+      ]
+    },
+    "categoryId": {
+      "type": "string",
+      "description": "Seerfar category ID for this marketplace. Supply a category ID, a keyword, or both."
+    },
+    "keyword": {
+      "type": "string",
+      "description": "Marketplace search term, preferably in Russian."
+    },
+    "observationMonth": {
+      "type": "string",
+      "description": "Calendar month as YYYY-MM. Omit for the latest 30 days."
+    },
+    "fulfillment": {
+      "type": "string",
+      "description": "Required listing fulfillment code. Ozon supports FBO, FBS, RFBS, FBP, OZON. WB supports FBW, FBS, FBS_DOMESTIC, FBS_OVERSEAS, WB."
+    },
+    "minPriceRub": {
+      "type": "number",
+      "description": "Minimum observed selling price in RUB."
+    },
+    "maxPriceRub": {
+      "type": "number",
+      "description": "Maximum observed selling price in RUB."
+    },
+    "minSales": {
+      "type": "integer",
+      "description": "Minimum estimated units sold in the ranking window."
+    },
+    "maxReviews": {
+      "type": "integer",
+      "description": "Maximum review count for the ranked listing."
+    },
+    "limit": {
+      "type": "integer",
+      "description": "Maximum shortlisted products, from 1 to 10. Defaults to 5."
+    },
+    "maxCredits": {
+      "type": "integer",
+      "description": "Seller-approved Seerfar credits for this run, using configured per-request prices."
+    },
+    "maxCalls": {
+      "type": "integer",
+      "description": "Maximum vendor requests, including failed attempts. Defaults to one ranking request plus two requests per shortlisted product."
+    },
+    "costs": {
+      "type": "object",
+      "description": "Seller-provided assumptions per sold unit. Omit if unknown to get a research shortlist without a purchase-price ceiling.",
+      "additionalProperties": false,
+      "properties": {
+        "targetMarginBps": {
+          "type": "integer",
+          "description": "Target contribution profit as basis points of selling price, e.g. 2000 for 20%."
+        },
+        "variableCostBps": {
+          "type": "integer",
+          "description": "Total commission, advertising, taxes, and other costs proportional to selling price in basis points, e.g. 1500 for 15%."
+        },
+        "fixedCostRub": {
+          "type": "number",
+          "description": "Other cost per sold unit in RUB, including shipping, packing and expected returns. Exclude the purchase price and costs already in variableCostBps."
+        }
+      },
+      "required": [
+        "targetMarginBps",
+        "variableCostBps",
+        "fixedCostRub"
+      ]
+    }
+  },
+  "required": [
+    "platform",
+    "maxCredits"
+  ]
+}
+```
+
+来源：[`packages/seerfar/tool-product-selection/src/index.ts`](../packages/seerfar/tool-product-selection/src/index.ts)
+
+The shortlist requires a credit budget, reports verification gaps, and calculates purchase ceilings from seller costs.
 
 <a id="deepseek-aidsh-tool-seerfar"></a>
 

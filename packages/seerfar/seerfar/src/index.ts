@@ -22,6 +22,7 @@ export type {
   SeerfarHotProductsQuery,
   SeerfarMarketFilters,
   SeerfarMarketKeywordsQuery,
+  SeerfarObservationWindow,
   SeerfarOrder,
   SeerfarPage,
   SeerfarPageInfo,

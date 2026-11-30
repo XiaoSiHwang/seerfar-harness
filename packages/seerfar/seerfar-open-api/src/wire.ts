@@ -209,6 +209,16 @@ function quotaOf(data: SeerfarValue, label: string): SeerfarResult {
   }
 }
 
+/** Keeps only complete observation dates from the vendor's two date formats. */
+function observationWindow(start: SeerfarValue | undefined, end: SeerfarValue | undefined) {
+  const date = /^(?:\d{4}-\d{2}-\d{2}|\d{8})$/u
+  if (typeof start !== 'string' || typeof end !== 'string' || !date.test(start) || !date.test(end)) return {}
+  const iso = (value: string) => value.length === 8
+    ? value.replace(/^(\d{4})(\d{2})(\d{2})$/u, '$1-$2-$3')
+    : value
+  return { observationWindow: { start: iso(start), end: iso(end) } }
+}
+
 /**
  * Reads one page of vendor rows together with its window.
  * @param data - the envelope's `data` value.
@@ -226,9 +236,11 @@ function pageOf(data: SeerfarValue, label: string): SeerfarPageResult {
     if (entry === undefined) throw malformed(label, 'data.records[]')
     records.push(entry)
   }
+  const interval = asObject(record.timeInterval ?? null)
   return {
     kind: 'page',
     records,
+    ...observationWindow(interval?.min, interval?.max),
     total: requiredNumber(record, 'total', label),
     pageNumber: requiredNumber(record, 'current', label),
     pageSize: requiredNumber(record, 'size', label),
@@ -256,9 +268,10 @@ function categoryOf(data: SeerfarValue, label: string): SeerfarCategoryResult {
  * @returns the product result.
  */
 function productOf(data: SeerfarValue, label: string): SeerfarProductResult {
-  const product = asObject(asObject(data)?.product ?? null)
+  const record = asObject(data)
+  const product = asObject(record?.product ?? null)
   if (product === undefined) throw malformed(label, 'data.product')
-  return { kind: 'product', product }
+  return { kind: 'product', product, ...observationWindow(record?.startDate, record?.endDate) }
 }
 
 /**

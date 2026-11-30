@@ -146,13 +146,13 @@ it('runs the connection test from the button', () => {
 it('keeps the test button busy while the probe runs', () => {
   view({ connection: { kind: 'running' } })
 
-  expect(screen.getByRole<HTMLButtonElement>('button', { name: copy('testing') }).disabled).toBe(true)
+  expect(screen.getAllByRole<HTMLButtonElement>('button', { name: copy('testing') }).every(button => button.disabled)).toBe(true)
 })
 
 it('reports a probe that found no key', () => {
   view({ connection: { kind: 'missing' } })
 
-  expect(screen.getByText(copy('testMissing'))).toBeTruthy()
+  expect(screen.getAllByText(copy('testMissing')).length).toBeGreaterThan(0)
 })
 
 it('reports a probe failure with and without a host detail', () => {
@@ -164,12 +164,25 @@ it('reports a probe failure with and without a host detail', () => {
   expect(screen.getByText(`${copy('testFailed')} HTTP 401: invalid key`)).toBeTruthy()
 })
 
-it('reports both quota rows a healthy probe returned', () => {
-  view({ connection: { kind: 'quota', credits: CREDITS } })
+it('reports paid credit totals and refreshes them without showing deprecated free credits', () => {
+  const actions = view({ connection: { kind: 'quota', credits: CREDITS } })
 
-  const report = screen.getByText(copy('testSucceeded'), { exact: false })
-  expect(report.textContent).toContain(copy('quotaCredits', { used: 250, limit: 1_000 }))
-  expect(report.textContent).toContain(copy('quotaFreeMonth', { used: 40, limit: 100 }))
+  expect(screen.getByText(copy('quotaTotal')).nextElementSibling?.textContent).toBe('1,000')
+  expect(screen.getByText(copy('quotaUsed')).nextElementSibling?.textContent).toBe('250')
+  expect(screen.getByText(copy('quotaRemaining')).nextElementSibling?.textContent).toBe('750')
+  expect(screen.queryByText('40')).toBeNull()
+  fireEvent.click(screen.getByRole('button', { name: copy('quotaRefresh') }))
+  expect(actions.probe).toHaveBeenCalledTimes(1)
+})
+
+it('disables quota refresh without a key and offers it after a failed request', () => {
+  view({ key: { configured: false, source: undefined, masked: undefined } })
+  expect(screen.getByRole<HTMLButtonElement>('button', { name: copy('quotaRefresh') }).disabled).toBe(true)
+  cleanup()
+  const actions = view({ connection: { kind: 'failed', detail: 'offline' } })
+  expect(screen.getByText(copy('quotaFailed'))).toBeTruthy()
+  fireEvent.click(screen.getByRole('button', { name: copy('quotaRefresh') }))
+  expect(actions.probe).toHaveBeenCalledTimes(1)
 })
 
 it('links the vendor documentation in a new tab', () => {

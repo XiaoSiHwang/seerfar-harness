@@ -47,6 +47,8 @@ kind: "package-reference"
 | `product` | `platform`、`sku`、`dateRange` | `{ kind: 'product', product }` |
 | `sales-trend` | `platform`、`sku` | `{ kind: 'trend', points }` |
 
+分页和详情结果可带 `observationWindow`，其中 `start` 和 `end` 为 `YYYY-MM-DD` 字符串，记录提供方返回的实际观测日期。
+
 ### 平台、筛选与分页
 
 `SeerfarPlatform` 为 `'wb' | 'ozon'`；`quota` 不接受平台，因为 Open API 按密钥报告一份余额。`filters` 把厂商筛选字段映射为 `{ min?, max? }` 并原样透传而不改名，因此字段名就是厂商的字段名。分页默认值由提供方决定，而非 seam；查询省略时，Open API 提供方发送 `pageNumber: 1` 与 `pageSize: 100`。

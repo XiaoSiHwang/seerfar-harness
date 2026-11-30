@@ -239,6 +239,19 @@ describe('SeerfarSectionController', () => {
     expect(b.controller.state.getSnapshot().connection).toEqual({ kind: 'failed', detail: 'no host' })
   })
 
+  it('drops an old quota response when the key is removed', async () => {
+    const answer = deferred<unknown>()
+    const b = bench()
+    await b.controller.load()
+    b.probe.mockReturnValueOnce(answer.promise)
+    const probing = b.controller.probe()
+    b.credential.mockResolvedValueOnce({ ok: true, value: { SEERFAR_API_KEY: { configured: false } } })
+    await b.controller.load()
+    answer.settle({ ok: true, value: { status: 'ok', credits: CREDITS } })
+    await probing
+    expect(b.controller.state.getSnapshot().connection).toEqual({ kind: 'idle' })
+  })
+
   it('drops an answer that arrives after the page is disposed', async () => {
     const answer = deferred<unknown>()
     const b = bench({ describe: () => answer.promise })

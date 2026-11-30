@@ -250,6 +250,12 @@ export type SeerfarQuota = {
   freeCreditUsedMonth: number
 }
 
+/** Observation dates reported for a Seerfar response. */
+export interface SeerfarObservationWindow {
+  readonly start: string
+  readonly end: string
+}
+
 /** Where a page sits in the vendor's full result set. */
 export interface SeerfarPageInfo {
   /** Rows matching the query across all pages. */
@@ -269,6 +275,8 @@ export interface SeerfarPageResult extends SeerfarPageInfo {
   readonly kind: 'page'
   /** Vendor rows, keyed by the vendor's field names. */
   readonly records: readonly SeerfarRecord[]
+  /** Observation dates when the vendor supplies them. */
+  readonly observationWindow?: SeerfarObservationWindow
 }
 
 /** Result of a query whose vendor data is one aggregate object. */
@@ -283,6 +291,8 @@ export interface SeerfarProductResult {
   readonly kind: 'product'
   /** Listing and sales facts of the product. */
   readonly product: SeerfarRecord
+  /** Observation dates when the vendor supplies them. */
+  readonly observationWindow?: SeerfarObservationWindow
 }
 
 /** Result of a query whose vendor data is a list of rows without paging. */

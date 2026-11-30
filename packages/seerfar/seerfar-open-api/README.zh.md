@@ -58,6 +58,8 @@ kind: "package-reference"
 
 POST 请求体携带该操作支持的每个字段，查询未设置的字段用 `null`、`[]` 或 `''` 占位，因为厂商对筛选条件中缺省字段与空字段的处理不同。`page` 默认为 `{ pageNumber: 1, pageSize: 100 }`；厂商把 `pageSize` 限制在 100 以内。
 
+分页和商品详情结果在厂商提供完整起止日期时带观测区间。Wildberries 的紧凑日期会统一转为 `YYYY-MM-DD`。
+
 ### 失败
 
 | 错误码 | 原因 |

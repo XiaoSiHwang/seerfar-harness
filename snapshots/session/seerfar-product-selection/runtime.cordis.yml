@@ -1,0 +1,5 @@
+- insert:
+    - id: seerfar
+      name: '@deepseek-ai/dsh-seerfar-open-api'
+    - id: tool-product-selection
+      name: '@deepseek-ai/dsh-tool-product-selection'

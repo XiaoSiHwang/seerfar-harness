@@ -3261,6 +3261,9 @@ importers:
       '@deepseek-ai/dsh-skill-filesystem':
         specifier: workspace:*
         version: link:../../skill/skill-filesystem
+      '@deepseek-ai/dsh-tool-product-selection':
+        specifier: workspace:*
+        version: link:../../seerfar/tool-product-selection
       '@deepseek-ai/dsh-tool-seerfar':
         specifier: workspace:*
         version: link:../../seerfar/tool-seerfar
@@ -17874,6 +17877,43 @@ importers:
       '@deepseek-ai/dsh-seerfar':
         specifier: workspace:*
         version: link:../seerfar
+
+  packages/seerfar/tool-product-selection:
+    dependencies:
+      '@deepseek-ai/dsh-timeout':
+        specifier: workspace:*
+        version: link:../../util/timeout
+      '@deepseek-ai/schemastery':
+        specifier: link:../../../vendor/schemastery
+        version: link:../../../vendor/schemastery
+      big.js:
+        specifier: ^7.0.1
+        version: 7.0.1
+    devDependencies:
+      '@deepseek-ai/cordis':
+        specifier: workspace:~
+        version: link:../../../vendor/cordis
+      '@deepseek-ai/dsh-seerfar':
+        specifier: workspace:*
+        version: link:../seerfar
+      '@deepseek-ai/dsh-session-projection':
+        specifier: workspace:*
+        version: link:../../session/session-projection
+      '@deepseek-ai/dsh-system-prompt':
+        specifier: workspace:*
+        version: link:../../core/system-prompt
+      '@deepseek-ai/dsh-tool-registry-native':
+        specifier: workspace:*
+        version: link:../../core/tool-registry-native
+      '@deepseek-ai/dsh-tool-testkit':
+        specifier: workspace:*
+        version: link:../../test-support/tool-testkit
+      '@deepseek-ai/dsh-tools':
+        specifier: workspace:*
+        version: link:../../core/tools
+      '@types/big.js':
+        specifier: ^6.2.2
+        version: 6.2.2
 
   packages/seerfar/tool-seerfar:
     devDependencies:
