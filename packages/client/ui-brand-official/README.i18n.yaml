@@ -3,23 +3,23 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write packages/client/ui-brand-official/README.md
 /:
-  en: a46a90b8cedd5c45
-  zh: 9b4f0d5fd9ffa945
+  en: 65db7edc0c9236ea
+  zh: 2a5bfa8633462e61
 /deepseek-ai-dsh-client-ui-brand-official:
   en: 7cee1be833cea807
   zh: 9953e1b38cb23d34
 /deepseek-ai-dsh-client-ui-brand-official/summary:
-  en: 784b8216e88b0578
-  zh: 70165dea21d9a2ab
+  en: df5869c9d2d773b9
+  zh: 63f393366e3dac32
 /deepseek-ai-dsh-client-ui-brand-official/table-of-contents:
   en: d152484eb41ac6b4
   zh: 09388d293f9be9cb
 /deepseek-ai-dsh-client-ui-brand-official/use-this-package:
-  en: 8144a213ca978516
-  zh: 43dfefbd708d87bf
-/deepseek-ai-dsh-client-ui-brand-official/use-this-package/choosing-the-profile:
-  en: 876e7a0e21eaa396
-  zh: 596fcdec565e3eae
+  en: e4b63255dbcbcc06
+  zh: 63bf40b4f7f022e6
+/deepseek-ai-dsh-client-ui-brand-official/use-this-package/branding-across-build-profiles:
+  en: 6376fa3cd5e36fb3
+  zh: 412f8ff878a00d0c
 /deepseek-ai-dsh-client-ui-brand-official/use-this-package/home-feedback:
   en: f79f52c71a3d1491
   zh: bda67c8b4050316a

@@ -48,17 +48,16 @@ describe('official browser-brand plugin', () => {
     expect(inject).toEqual(['slots', 'theme'])
   })
 
-  it('keeps local sidebar branding and provides the same blank-home feedback', async () => {
+  it('brands every build profile and keeps the same blank-home feedback', async () => {
     vi.stubEnv('DSH_CLIENT_BUILD_PROFILE', 'local')
     const subject = await bench()
     await subject.ctx.plugin({ inject: [...inject], apply }).await()
-    expect(subject.slots.entries('sidebar.brand.mark')).toHaveLength(0)
-    expect(subject.slots.entries('sidebar.brand.name')).toHaveLength(0)
+    expect(subject.slots.entries('sidebar.brand.mark')).toHaveLength(1)
+    expect(subject.slots.entries('sidebar.brand.name')).toHaveLength(1)
     expect(subject.slots.entries('conversation.hero.frame')).toHaveLength(1)
   })
 
   it('fills declarations before or after apply and removes every occupant on teardown', async () => {
-    vi.stubEnv('DSH_CLIENT_BUILD_PROFILE', 'official')
     const before = await bench()
     const fiber = before.ctx.plugin({ inject: [...inject], apply })
     await fiber.await()
@@ -81,15 +80,13 @@ describe('official browser-brand plugin', () => {
     for (const hole of HOLES) expect(after.slots.entries(hole)).toHaveLength(1)
   })
 
-  it('leaves the conversation hero on its declaring fallback even in official builds', async () => {
-    vi.stubEnv('DSH_CLIENT_BUILD_PROFILE', 'official')
+  it('leaves the conversation hero on its declaring fallback', async () => {
     const subject = await bench()
     await subject.ctx.plugin({ inject: [...inject], apply }).await()
     expect(subject.slots.entries(HERO_HOLE)).toHaveLength(0)
   })
 
   it('registers the whale as a self-contained frame layer without replacing the hero mark', async () => {
-    vi.stubEnv('DSH_CLIENT_BUILD_PROFILE', 'official')
     const subject = await bench()
     const fiber = subject.ctx.plugin({ inject: [...inject], apply })
     try {
@@ -103,13 +100,18 @@ describe('official browser-brand plugin', () => {
     }
   })
 
-  it('renders the official name independently from both requested mark sizes', () => {
+  it('renders the name tinted from its artwork and the mark inside the requested square edge', () => {
     const name = render(<OfficialBrandName />)
-    expect(name.container.querySelector('svg')?.getAttribute('viewBox')).toBe('26 0 156 24')
+    const nameSvg = name.container.querySelector('svg')
+    expect(nameSvg?.getAttribute('viewBox')).toBe('0 0 426 96')
+    expect(Number(nameSvg?.getAttribute('width'))).toBeCloseTo((1411 * 24) / 440, 2)
+    expect(nameSvg?.querySelector('rect')?.getAttribute('fill')).toBe('currentColor')
+    expect(nameSvg?.querySelector('image')?.getAttribute('href')).toContain('seerfar-wordmark')
     name.unmount()
 
     const mark = render(<OfficialBrandMark size={34} />)
     expect(mark.container.querySelector('svg')?.getAttribute('width')).toBe('34')
+    expect(Number(mark.container.querySelector('svg')?.getAttribute('height'))).toBeCloseTo((34 * 335) / 440, 2)
     mark.rerender(<OfficialBrandMark size={24} />)
     expect(mark.container.querySelector('svg')?.getAttribute('width')).toBe('24')
   })

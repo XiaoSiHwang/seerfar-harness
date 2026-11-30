@@ -1,5 +1,5 @@
 ---
-description: "官方侧栏品牌与默认首页点击浮出的像素鲸鱼。"
+description: "Seerfar 侧栏品牌与默认首页点击浮出的像素鲸鱼。"
 kind: "package-reference"
 ---
 
@@ -9,7 +9,7 @@ kind: "package-reference"
 
 ## 概述
 
-本包在空白首页提供点击浮出的像素鲸鱼，并让以 `official` profile 构建的客户端显示 DeepSeek Harness 侧栏品牌图形。随产品提供的 Web 与 Desktop 组合默认加载本包。其他构建 profile 保留原有品牌。首屏标志仍使用动画鱼回退。背景只持有临时 Canvas 资源，不增加模型请求。
+本包在空白首页提供点击浮出的像素鲸鱼，并用 Seerfar 标志和名称填充侧栏品牌位。随产品提供的 Web 与 Desktop 组合默认加载本包。首屏标志仍使用动画鱼回退。背景只持有临时 Canvas 资源，不增加模型请求。
 
 ## 目录
 
@@ -25,11 +25,11 @@ kind: "package-reference"
 <a id="use-this-package"></a>
 ## 使用本包
 
-随产品提供的 Web 与 Desktop 组合已挂载本插件。首页反馈不需要额外安装或启用；`official` 客户端构建还会注册 DeepSeek 侧栏图形。
+随产品提供的 Web 与 Desktop 组合已挂载本插件。首页反馈不需要额外安装或启用；侧栏图形同样无需配置。
 
-### 选择 profile
+### 各构建 profile 的品牌
 
-`DSH_CLIENT_BUILD_PROFILE` 决定渲染哪个品牌。`official` 构建显示官方侧栏标志和名称；任何其他取值都让外壳回退——鱼形标志与本地构建标签——保持原样。会话首屏无论 profile 如何都显示来自 `dsh-client-ui-conversation` 的动画首屏鱼，因为这个回退本身就是官方标志。两种情况下插件都会照常加载并通过校验；只有侧栏图形注册受 profile 门控；各构建 profile 共用首页背景。
+`DSH_CLIENT_BUILD_PROFILE` 仍用于选择构建环境记录，但不再决定图形：所有 profile 都由 Seerfar 标志和名称填充侧栏品牌位。会话首屏保留来自 `dsh-client-ui-conversation` 的动画鱼，因为这个回退本身就是官方首屏标志。各 profile 共用同一首页背景。
 
 ### 首页反馈
 
