@@ -37,6 +37,8 @@
     }
   },
   "dependencies": {
+    "@deepseek-ai/dsh-api-seerfar-controller": "workspace:*",
+    "@deepseek-ai/dsh-client-ui-settings-seerfar": "workspace:*",
     "@deepseek-ai/dsh-seerfar": "workspace:*",
     "@deepseek-ai/dsh-seerfar-open-api": "workspace:*",
     "@deepseek-ai/dsh-tool-seerfar": "workspace:*"

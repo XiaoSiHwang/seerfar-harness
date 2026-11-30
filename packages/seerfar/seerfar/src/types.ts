@@ -230,6 +230,14 @@ export type SeerfarQuery =
   | SeerfarProductQuery
   | SeerfarSalesTrendQuery
 
+/** Where the mounted provider sends calls and which credential reference holds the key. */
+export interface SeerfarTarget {
+  /** Credential reference every call resolves; a settings surface stores the key under that name. */
+  readonly apiKeyEnv: string
+  /** Endpoint base URL every call targets. */
+  readonly baseUrl: string
+}
+
 /** Credit balance of the configured key. */
 export type SeerfarQuota = {
   /** Credits the plan grants. */

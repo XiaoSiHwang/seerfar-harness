@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Clave de API de Seerfar",
+    "description": "Sección de ajustes para la clave de la API abierta de Seerfar que usan los complementos Seerfar, con una prueba de conexión que informa del saldo de créditos."
+  }
+}

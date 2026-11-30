@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Seerfar API キー",
+    "description": "Seerfar プラグインが参照する Seerfar Open API キーを設定し、接続テストでベンダーのクレジット残高を表示します。"
+  }
+}

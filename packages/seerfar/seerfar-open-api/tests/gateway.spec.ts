@@ -99,6 +99,39 @@ describe('credential and transport handling', () => {
     expect(init.redirect).toBe('error')
   })
 
+  it('reports the reference and endpoint the next call resolves', async () => {
+    const { gateway } = await mount()
+    expect(gateway.describe()).toEqual({ apiKeyEnv: 'SEERFAR_API_KEY', baseUrl: BASE })
+  })
+
+  it('reports the launch-environment endpoint when the config leaves it unset', async () => {
+    const ctx = new Context()
+    contexts.push(ctx)
+    ctx.provide(DSH_LAUNCH_ENVIRONMENT_KEY, createLaunchEnvironmentSnapshot([
+      { source: 'process', values: { SEERFAR_API_KEY: KEY, SEERFAR_BASE_URL: 'https://seerfar.env' } },
+    ]))
+    const gateway = new SeerfarOpenApiGateway(ctx, {
+      baseUrl: undefined,
+      apiKeyEnv: 'SEERFAR_API_KEY',
+      timeoutMs: 5_000,
+    })
+    expect(gateway.describe()).toEqual({ apiKeyEnv: 'SEERFAR_API_KEY', baseUrl: 'https://seerfar.env' })
+  })
+
+  it('falls back to the default endpoint when nothing names one', async () => {
+    const ctx = new Context()
+    contexts.push(ctx)
+    ctx.provide(DSH_LAUNCH_ENVIRONMENT_KEY, createLaunchEnvironmentSnapshot([
+      { source: 'process', values: { SEERFAR_API_KEY: KEY } },
+    ]))
+    const gateway = new SeerfarOpenApiGateway(ctx, {
+      baseUrl: undefined,
+      apiKeyEnv: 'SEERFAR_API_KEY',
+      timeoutMs: 5_000,
+    })
+    expect(gateway.describe()).toEqual({ apiKeyEnv: 'SEERFAR_API_KEY', baseUrl: 'https://api.seerfar.cn' })
+  })
+
   it('fails before the request when no reference is configured', async () => {
     const fetchMock = stubFetch(envelope({}))
     const { gateway } = await mount({})
@@ -107,7 +140,6 @@ describe('credential and transport handling', () => {
     })
     expect(fetchMock).not.toHaveBeenCalled()
   })
-
   it('reports a rejected status with the vendor detail', async () => {
     stubFetch(new Response('invalid key', { status: 401 }))
     const { gateway } = await mount()
@@ -127,6 +159,52 @@ describe('credential and transport handling', () => {
 
     stubFetch(envelope(null, 400, 'bad request'))
     await expect(gateway.call({ operation: 'quota' })).rejects.toMatchObject({ code: 'SEERFAR_API_ERROR' })
+  })
+
+  it('forwards a live caller signal into the request', async () => {
+    stubFetch(envelope({ creditLimit: 1_000, creditUsed: 250, freeCreditLimitMonth: 100, freeCreditUsedMonth: 40 }))
+    const { gateway } = await mount()
+    const controller = new AbortController()
+
+    await expect(gateway.call({ operation: 'quota' }, controller.signal)).resolves.toMatchObject({ kind: 'quota' })
+  })
+
+  it('names a rejected request that is not an Error', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => { throw 'offline' }))
+    const { gateway } = await mount()
+    const failure = await gateway.call({ operation: 'quota' }).catch((error: unknown) => error)
+
+    expect(failure).toBeInstanceOf(SeerfarError)
+    expect((failure as SeerfarError).message).toContain('request failed')
+  })
+
+  it('names an empty rejection detail without a trailing colon', async () => {
+    stubFetch(new Response('', { status: 401 }))
+    const { gateway } = await mount()
+    const failure = await gateway.call({ operation: 'quota' }).catch((error: unknown) => error)
+
+    expect(failure).toMatchObject({ code: 'SEERFAR_HTTP_STATUS' })
+    expect((failure as SeerfarError).message).toBe('Seerfar quota failed with HTTP 401')
+  })
+
+  it('reports a request the timeout aborted', async () => {
+    vi.stubGlobal('fetch', vi.fn(async (_url: string, init: RequestInit) => await new Promise<Response>((_resolve, reject) => {
+      init.signal?.addEventListener('abort', () => { reject(new DOMException('timeout', 'TimeoutError')) })
+    })))
+    const ctx = new Context()
+    contexts.push(ctx)
+    ctx.provide(DSH_LAUNCH_ENVIRONMENT_KEY, createLaunchEnvironmentSnapshot([
+      { source: 'process', values: { SEERFAR_API_KEY: KEY } },
+    ]))
+    const gateway = new SeerfarOpenApiGateway(ctx, {
+      baseUrl: BASE,
+      apiKeyEnv: 'SEERFAR_API_KEY',
+      timeoutMs: 5,
+    })
+    const failure = await gateway.call({ operation: 'quota' }).catch((error: unknown) => error)
+
+    expect(failure).toMatchObject({ code: 'SEERFAR_TRANSPORT' })
+    expect((failure as SeerfarError).message).toContain('timed out after 5 ms')
   })
 
   it('wraps transport failures and keeps the caller cancellation', async () => {

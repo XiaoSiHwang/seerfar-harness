@@ -12,7 +12,7 @@ import type { Context } from '@deepseek-ai/cordis'
 import z from '@deepseek-ai/schemastery'
 import { credentialRef, resolveCredentialRef } from '@deepseek-ai/dsh-credentials'
 import { launchEnvironmentOf } from '@deepseek-ai/dsh-launch-environment'
-import { SeerfarError, SeerfarGateway, type SeerfarQuery, type SeerfarResult } from '@deepseek-ai/dsh-seerfar'
+import { SeerfarError, SeerfarGateway, type SeerfarQuery, type SeerfarResult, type SeerfarTarget } from '@deepseek-ai/dsh-seerfar'
 import { envelopeData, labelOf, requestFor, resultOf } from './wire.ts'
 
 /** Credential reference the plugin resolves when the config names none. */
@@ -162,6 +162,15 @@ class SeerfarOpenApiGateway extends SeerfarGateway {
       ...body === undefined ? {} : { body },
     }, label, options.timeoutMs, signal)
     return resultOf(query, envelopeData(await readBody(response, label), label))
+  }
+
+  /**
+   * Reports the credential reference and endpoint the next call resolves.
+   * @returns the reference and base URL in force, after the environment fallback.
+   */
+  describe(): SeerfarTarget {
+    const options = resolveOptions(this.ctx, this.config)
+    return { apiKeyEnv: options.apiKeyEnv, baseUrl: options.baseUrl }
   }
 }
 

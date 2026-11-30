@@ -8,7 +8,7 @@
  */
 
 import { Service, type Context } from '@deepseek-ai/cordis'
-import type { SeerfarQuery, SeerfarResult } from './types.ts'
+import type { SeerfarQuery, SeerfarResult, SeerfarTarget } from './types.ts'
 
 export { SeerfarError } from './types.ts'
 export type {
@@ -37,6 +37,7 @@ export type {
   SeerfarRecord,
   SeerfarResult,
   SeerfarSalesTrendQuery,
+  SeerfarTarget,
   SeerfarTrendResult,
   SeerfarValue,
 } from './types.ts'
@@ -66,6 +67,14 @@ export abstract class SeerfarGateway extends Service {
    * @returns the vendor data shaped for the query's operation.
    */
   abstract call(query: SeerfarQuery, signal?: AbortSignal): Promise<SeerfarResult>
+
+  /**
+   * Reports the credential reference and endpoint the next call resolves. A
+   * settings surface addresses the key it writes with this reference, so it
+   * never restates a deployment's credential naming.
+   * @returns the credential reference and endpoint currently in force.
+   */
+  abstract describe(): SeerfarTarget
 }
 
 export default SeerfarGateway

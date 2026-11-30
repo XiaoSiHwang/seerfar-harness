@@ -40,3 +40,9 @@
       name: '@deepseek-ai/dsh-seerfar-open-api'
     - id: tool-seerfar
       name: '@deepseek-ai/dsh-tool-seerfar'
+    # The key page reads the gateway through this namespace owner, so the
+    # section states the reference and endpoint the tools actually resolve.
+    - id: seerfar-controller
+      name: '@deepseek-ai/dsh-api-seerfar-controller'
+    - id: ui-settings-seerfar
+      name: '@deepseek-ai/dsh-client-ui-settings-seerfar'

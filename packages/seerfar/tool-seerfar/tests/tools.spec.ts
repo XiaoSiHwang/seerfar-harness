@@ -1,6 +1,6 @@
 /** The Seerfar tools project vendor rows and render the source line the model cites. */
 import { Context } from '@deepseek-ai/cordis'
-import { SeerfarError, SeerfarGateway, type SeerfarQuery, type SeerfarResult } from '@deepseek-ai/dsh-seerfar'
+import { SeerfarError, SeerfarGateway, type SeerfarQuery, type SeerfarResult, type SeerfarTarget } from '@deepseek-ai/dsh-seerfar'
 import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
 import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
 import { executeModelToolFixture } from '@deepseek-ai/dsh-tool-testkit'
@@ -38,6 +38,14 @@ class StubGateway extends SeerfarGateway {
   call(query: SeerfarQuery): Promise<SeerfarResult> {
     this.queries.push(query)
     return this.reply(query)
+  }
+
+  /**
+   * Reports the target the tool descriptions never read.
+   * @returns a fixed reference and endpoint.
+   */
+  describe(): SeerfarTarget {
+    return { apiKeyEnv: 'SEERFAR_API_KEY', baseUrl: 'https://seerfar.test' }
   }
 }
 

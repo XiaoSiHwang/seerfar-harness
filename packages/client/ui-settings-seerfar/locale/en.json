@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Seerfar API key",
+    "description": "Settings section for the Seerfar Open API key the Seerfar plugins resolve, with a connection test that reports the vendor credit quota."
+  }
+}

@@ -22,7 +22,13 @@ import {
 import type { DesktopPaths } from './paths.ts'
 import type { DesktopRelease } from './release.ts'
 import { readDesktopRuntime } from './runtime-tree.ts'
-import { initProfile, removeLinkProjections, sanitizeProfile } from '@deepseek-ai/dsh-app-boot'
+import {
+  initProfile,
+  readProfileManifest,
+  removeLinkProjections,
+  sanitizeProfile,
+  writeProfileManifest,
+} from '@deepseek-ai/dsh-app-boot'
 import { PROFILE_TEMPLATES, type ProfileTemplate } from '@deepseek-ai/dsh-official-bundles'
 
 const PROJECT_NAME = '@deepseek-ai/dsh-desktop-runtime'
@@ -35,6 +41,30 @@ const DESKTOP_PROFILE: ProfileTemplate = {
   bundles: [...WEB_PROFILE.bundles, '@deepseek-ai/dsh-seerfar-app'],
 }
 const WORKSPACE_SETTINGS = 'nodeLinker: hoisted\nautoInstallPeers: false\n'
+/** Bundles a desktop profile carried before the Seerfar analyst bundle joined this composition. */
+const LEGACY_DESKTOP_BUNDLES = WEB_PROFILE.bundles
+
+/** Return whether two bundle lists hold the same values in the same order. */
+function sameBundles(left: readonly string[], right: readonly string[]): boolean {
+  return left.length === right.length && left.every((value, index) => value === right[index])
+}
+
+/**
+ * Append the Seerfar analyst bundle to a desktop profile created before it
+ * joined the desktop composition. Only the exact earlier tuple is migrated, so
+ * a bundle list the user edited stays untouched.
+ * @param projectDir - desktop profile directory.
+ */
+function migrateProfileBundles(projectDir: string): void {
+  if (!existsSync(join(projectDir, 'package.json'))) return
+  const manifest = readProfileManifest('dsh', projectDir)
+  const bundles = manifest.dsh?.profile?.bundles
+  if (bundles === undefined || !sameBundles(bundles, LEGACY_DESKTOP_BUNDLES)) return
+  writeProfileManifest(projectDir, {
+    ...manifest,
+    dsh: { ...manifest.dsh, profile: { ...manifest.dsh?.profile, bundles: [...DESKTOP_PROFILE.bundles] } },
+  })
+}
 function writeJson(path: string, value: unknown): void {
   writeFileSync(path, `${JSON.stringify(value, undefined, 2)}\n`, { mode: 0o600 })
 }
@@ -89,6 +119,7 @@ export class DesktopProjectManager {
       // Validation only: an unreadable or mismatched runtime descriptor stops preparation before the Host starts.
       readDesktopRuntime(this.runtime.dsh)
       migrateProfileSettings(this.paths.profile)
+      migrateProfileBundles(this.paths.profile)
       createPluginProfile(this.paths.profile)
       removeLinkProjections(this.paths.profile)
     })

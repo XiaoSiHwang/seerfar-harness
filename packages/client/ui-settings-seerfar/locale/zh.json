@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Seerfar API 密钥",
+    "description": "配置 Seerfar 插件所使用的 Seerfar Open API 密钥，并可测试连接、查看厂商额度。"
+  }
+}

@@ -1,0 +1,46 @@
+# Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write packages/api/seerfar-controller/README.md
+/:
+  en: c1fc7cd9f506837d
+  zh: ccd800263281b08a
+/deepseek-ai-dsh-api-seerfar-controller:
+  en: 83f4d14b6493ce40
+  zh: 90bfbda4ea469746
+/deepseek-ai-dsh-api-seerfar-controller/summary:
+  en: 639ecfa6bde64ece
+  zh: acec9d0c0023b051
+/deepseek-ai-dsh-api-seerfar-controller/table-of-contents:
+  en: d152484eb41ac6b4
+  zh: 09388d293f9be9cb
+/deepseek-ai-dsh-api-seerfar-controller/use-this-package:
+  en: 9c0ae992dcc3d81e
+  zh: a10580c18164a0dd
+/deepseek-ai-dsh-api-seerfar-controller/use-this-package/what-the-remote-does-and-does-not-do:
+  en: b5236acd30a5d46f
+  zh: f66ea4ca6649ee53
+/deepseek-ai-dsh-api-seerfar-controller/understand-the-implementation:
+  en: 17cf2654b5b67fb8
+  zh: 77a25e4b6150abf9
+/deepseek-ai-dsh-api-seerfar-controller/understand-the-implementation/probe-outcomes:
+  en: 2cbd4755c99b7880
+  zh: da47b9503cf50716
+/deepseek-ai-dsh-api-seerfar-controller/understand-the-implementation/source-map:
+  en: 6677ba53399d71f6
+  zh: cbde95a72d8e19cc
+/deepseek-ai-dsh-api-seerfar-controller/further-exploration:
+  en: 61a96939e878bea2
+  zh: 75c9ac7c4d82b1d3
+/deepseek-ai-dsh-api-seerfar-controller/model-experience:
+  en: ac7884b183f19931
+  zh: ddbae916018a19e6
+/deepseek-ai-dsh-api-seerfar-controller/model-experience/kv-cache-effect:
+  en: ca75c51c89c2c9b0
+  zh: 2064958b0754647e
+/deepseek-ai-dsh-api-seerfar-controller/known-limitations-and-deferred-work:
+  en: 8119340efb5763d0
+  zh: 4536dd8d237e0aeb
+/deepseek-ai-dsh-api-seerfar-controller/known-limitations-and-deferred-work/dev-note:
+  en: f883bd6b9a3fac56
+  zh: 6835dead8d670505
