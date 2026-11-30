@@ -222,6 +222,8 @@ export interface SkillEntry {
   readonly path?: string
   /** Kebab-case identifier referenced as `/name`. */
   readonly name: string
+  /** Provider selected by the Session's skill registry for this name. */
+  readonly provider: string
   /** Short routing description. */
   readonly description: string
   /** Optional extra routing guidance. */

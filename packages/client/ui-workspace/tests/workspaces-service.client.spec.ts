@@ -1035,6 +1035,68 @@ describe('UiWorkspaceService', () => {
     expect(b.selectPanel).toHaveBeenCalledWith(null)
   })
 
+  describe('startFreshSession', () => {
+    it('creates a distinct Session in the selected Workspace before opening a focused draft', async () => {
+      const current = sid('existing-blank')
+      const b = bench({
+        workspaces: workspaceState([workspace('selected', [current]), workspace('recent', [], '2026-02-01T00:00:00Z')]),
+      })
+      b.uiWorkspace.openSession(current)
+      const oldReference = b.sessions.retained[0]!
+      const fresh = sid('fresh-skill-session')
+      b.sessions.create.mockResolvedValueOnce(fresh)
+      const canOpen = vi.fn(async () => {
+        expect(oldReference.release).not.toHaveBeenCalled()
+        expect(b.requestDraftInitialization).not.toHaveBeenCalled()
+        return true
+      })
+
+      await expect(b.uiWorkspace.startFreshSession({ prompt: '/ozon-local ', canOpen })).resolves.toBe(true)
+
+      expect(b.sessions.create).toHaveBeenCalledExactlyOnceWith({ workspaceId: wid('selected') })
+      expect(canOpen).toHaveBeenCalledExactlyOnceWith(fresh, expect.any(AbortSignal))
+      expect(b.requestDraftInitialization).toHaveBeenCalledExactlyOnceWith(b.sessions.retained[1]!.reference.binding, {
+        prompt: '/ozon-local ', focus: true,
+      })
+      expect(oldReference.release).toHaveBeenCalledOnce()
+    })
+
+    it('leaves the current Session selected when the marketplace cannot open a skill', async () => {
+      const b = bench({ workspaces: workspaceState([workspace('a')]), sessions: sessionState() })
+      b.uiWorkspace.openSession(sid('existing'))
+      await expect(b.uiWorkspace.startFreshSession({ prompt: '/ozon-local ', canOpen: async () => false })).resolves.toBe(false)
+      expect(b.sessions.retained).toHaveLength(1)
+      expect(b.sessions.retained[0]!.release).not.toHaveBeenCalled()
+      expect(b.requestDraftInitialization).not.toHaveBeenCalled()
+    })
+
+    it('lets later navigation supersede a marketplace skill check', async () => {
+      const b = bench({ workspaces: workspaceState([workspace('a')]), sessions: sessionState() })
+      const checked = Promise.withResolvers<boolean>()
+      const started = Promise.withResolvers<undefined>()
+      const canOpen = vi.fn((_id: SessionId, signal: AbortSignal) => {
+        expect(signal.aborted).toBe(false)
+        started.resolve(undefined)
+        return checked.promise
+      })
+      const opening = b.uiWorkspace.startFreshSession({ prompt: '/ozon-local ', canOpen })
+      await started.promise
+      b.uiWorkspace.openSession(sid('chosen'))
+      checked.resolve(true)
+      await expect(opening).resolves.toBe(false)
+      expect(canOpen.mock.calls[0]![1].aborted).toBe(true)
+      expect(b.sessions.retain).toHaveBeenCalledExactlyOnceWith(sid('chosen'), { source: 'mainView', facets: { conversation: true } })
+      expect(b.requestDraftInitialization).not.toHaveBeenCalled()
+    })
+
+    it('reports an unavailable default Workspace before creating a Session', async () => {
+      const b = bench()
+      await expect(b.uiWorkspace.startFreshSession({ prompt: '/ozon-local ', canOpen: async () => true }))
+        .rejects.toThrow('Could not initialize a Workspace')
+      expect(b.sessions.create).not.toHaveBeenCalled()
+    })
+  })
+
   describe('startSession draft initialization', () => {
     it.each<{ name: string; options: DraftInitializationOptions }>([
       { name: 'plain text', options: { prompt: '草稿 🧭\nsecond line', clearPreviousDraft: true } },

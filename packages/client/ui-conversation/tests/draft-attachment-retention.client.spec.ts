@@ -1,6 +1,5 @@
 // @vitest-environment jsdom
-// A draft with attachments holds its Session without the event connection, so leaving every view keeps the same
-// composer and its attachments; a removed Session releases them, and a page unload reports what it discarded.
+/** Draft retention and attachment-loss notices across Session navigation and page unload. */
 import { AttachmentId } from '@deepseek-ai/dsh-attachment'
 import { brandString } from '@deepseek-ai/dsh-brand'
 import { createSnapshotStore } from '@deepseek-ai/dsh-client-store'
@@ -32,7 +31,7 @@ interface UploadBehavior {
 }
 
 /** One retained Session with the production Conversation service and its input hub. */
-async function bench(prepare?: () => void) {
+async function bench(prepare?: () => void, blank = false) {
   const runtime = await SlotTestRuntime.create()
   const upload = vi.fn((id: SessionId, ...args: unknown[]) => {
     const behavior = runtime.sessions.behavior(id) as UploadBehavior
@@ -46,6 +45,7 @@ async function bench(prepare?: () => void) {
   } }))
   await runtime.sessions.add({
     id: SESSION,
+    snapshot: { blank },
     session: {
       prompt: vi.fn(() => Promise.resolve({ ok: true as const, value: { accepted: true as const } })),
       updateQueue: vi.fn(() => Promise.resolve({ ok: true as const, value: { accepted: true as const } })),
@@ -206,6 +206,22 @@ describe('removed Sessions', () => {
 })
 
 describe('page unload report', () => {
+  it('keeps a text-only blank draft after navigation without reporting attachment loss', async () => {
+    const b = await bench(undefined, true)
+    try {
+      b.shell.setDraft('Unsent skill request')
+      await b.switchAway()
+      expect(b.runtime.sessions.retainInfo(sessionId()).getSnapshot().retainedBy).toEqual({ draft: 1 })
+      window.dispatchEvent(new Event('pagehide'))
+      expect(localStorage.getItem(UNLOAD_MARK)).toBeNull()
+      expect((await b.switchBack()).snapshot.draft).toBe('Unsent skill request')
+      b.shell.setDraft('  ')
+      await b.switchAway()
+      expect(b.runtime.sessions.binding(SESSION)).toBeUndefined()
+    } finally {
+      await b.runtime.dispose()
+    }
+  })
   it('marks Sessions whose attachments an unload discards, and reports them on the next page', async () => {
     const first = await bench()
     try {

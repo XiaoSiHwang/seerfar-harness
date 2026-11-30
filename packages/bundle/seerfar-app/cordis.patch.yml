@@ -46,6 +46,10 @@
       name: '@deepseek-ai/dsh-api-seerfar-controller'
     - id: ui-settings-seerfar
       name: '@deepseek-ai/dsh-client-ui-settings-seerfar'
+    - id: skill-seerfar-built-in
+      name: '@deepseek-ai/dsh-seerfar-app'
+    - id: ui-skill-market
+      name: '@deepseek-ai/dsh-client-ui-skill-market'
 
 # ── platform documentation corpus ───────────────────────────────────────────
 

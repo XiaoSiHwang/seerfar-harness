@@ -62,6 +62,7 @@ describe('SessionSkillCatalog', () => {
     const list = vi.fn(() => Promise.resolve([
       {
         name: 'review',
+        provider: 'filesystem',
         description: 'Review the current change.',
         whenToUse: 'Before publishing.',
         path: '/cold/project/.agents/skills/review/SKILL.md',
@@ -79,6 +80,7 @@ describe('SessionSkillCatalog', () => {
     await expect(catalog.list({ sessionId }, new AbortController().signal)).resolves.toEqual({
       skills: [{
         name: 'review',
+        provider: 'filesystem',
         description: 'Review the current change.',
         whenToUse: 'Before publishing.',
         path: '/cold/project/.agents/skills/review/SKILL.md',
@@ -134,6 +136,7 @@ describe('SessionSkillCatalog', () => {
     } as never)
     const scopedList = vi.fn(() => Promise.resolve([{
       name: 'preset-owned',
+      provider: 'preset',
       description: 'Composed for this Agent.',
       invocation: { modelInvocable: false, userInvocable: true },
     }]))
@@ -147,6 +150,7 @@ describe('SessionSkillCatalog', () => {
     await expect(catalog.list({ sessionId }, new AbortController().signal)).resolves.toEqual({
       skills: [{
         name: 'preset-owned',
+        provider: 'preset',
         description: 'Composed for this Agent.',
         modelInvocable: false,
       }],

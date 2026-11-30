@@ -77,6 +77,7 @@ export class DraftEditorRuntime {
   /** Stable occurrence ids per chip NodeKey (undo restores keys, so ids survive it too). */
   private readonly occurrenceIds = new Map<NodeKey, number>()
   private occurrenceSeq = 0
+  private focusRequested = false
   /** Live lexicon subscription disposer; undefined until the controller resolves. */
   private lexiconOff: (() => void) | undefined
   private lexiconSource: ObservableSnapshot<Lexicon> | undefined
@@ -122,6 +123,9 @@ export class DraftEditorRuntime {
         this.deps.openReference(source, reference)),
       registerHistory(this.editor, this.history, HISTORY_MERGE_DELAY_MS),
       this.editor.registerUpdateListener(() => { this.deps.onUpdate() }),
+      this.editor.registerRootListener((root) => {
+        if (root !== null && this.focusRequested) this.requestFocus()
+      }),
       registerCommandChipSeat(this.editor),
       registerCommandChipSelection(this.editor),
       registerTextRefDecoration(this.editor, () => this.deps.lexicon()),
@@ -135,6 +139,20 @@ export class DraftEditorRuntime {
       unregister()
       this.editor.setRootElement(null)
     }
+  }
+
+  /** Focus the current or next mounted editable root once. */
+  requestFocus(): void {
+    this.focusRequested = true
+    const root = this.editor.getRootElement()
+    if (root === null) return
+    queueMicrotask(() => {
+      if (!this.focusRequested || this.editor.getRootElement() !== root) return
+      this.focusRequested = false
+      if (!root.isConnected || !this.editor.isEditable()) return
+      root.focus({ preventScroll: true })
+      this.editor.focus()
+    })
   }
 
   /** The latest committed editor projection. */

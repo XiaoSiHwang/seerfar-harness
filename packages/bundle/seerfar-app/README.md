@@ -9,7 +9,7 @@ English | [中文](README.zh.md)
 
 ## Summary
 
-`dsh-seerfar-app` is the profile layer for a Seerfar market radar. It patches the system prompt with the analyst role and reporting rules, then inserts the Open API provider and the six Seerfar tools. Choose it when a Session should answer marketplace questions — which category to enter, which product to source, which niche to watch — with cited vendor evidence instead of general advice. It mounts no storage, UI, or model provider of its own; the profile template composes it after `dsh-base` and `dsh-web-app`.
+`dsh-seerfar-app` is the profile layer for a Seerfar market radar. It patches the system prompt with the analyst role and reporting rules, then inserts the Open API provider and the six Seerfar tools. Choose it when a Session should answer marketplace questions — which category to enter, which product to source, which niche to watch — with cited vendor evidence instead of general advice. The profile template composes it after `dsh-base` and `dsh-web-app`.
 
 ## Table of Contents
 
@@ -28,8 +28,10 @@ English | [中文](README.zh.md)
 Select the shipped `seerfar` profile, or insert this bundle into a composition that already carries the host rows.
 
 ```sh
-SEERFAR_API_KEY=<key> pnpm dsh --profile seerfar "Which tea categories on Wildberries grew fastest last quarter?"
+pnpm dsh --profile seerfar
 ```
+
+Open **Skill marketplace** in the sidebar to browse two Ozon skills and seven Wildberries skills. Filter by platform or search by name and use case. **Use** starts a new conversation with an editable slash invocation. The catalog and built-in instructions are available without access to an external marketplace.
 
 ### What the profile adds
 
@@ -38,11 +40,13 @@ SEERFAR_API_KEY=<key> pnpm dsh --profile seerfar "Which tea categories on Wildbe
 | `system-prompt` | `@deepseek-ai/dsh-system-prompt` | Replaces the persona text with the analyst role and reporting rules |
 | `seerfar` | `@deepseek-ai/dsh-seerfar-open-api` | Serves `ctx.seerfar` over the Open API |
 | `tool-seerfar` | `@deepseek-ai/dsh-tool-seerfar` | Registers the six market tools |
-| `skill-seerfar-kb` | `@deepseek-ai/dsh-skill-filesystem` | Serves the Wildberries help-center skills from `seerfar-kb/skills` |
+| `skill-seerfar-built-in` | `@deepseek-ai/dsh-seerfar-app` | Loads the nine bundled skill instructions |
+| `ui-skill-market` | `@deepseek-ai/dsh-client-ui-skill-market` | Adds the marketplace to Seerfar Web and Desktop |
+| `skill-seerfar-kb` | `@deepseek-ai/dsh-skill-filesystem` | Loads optional Ozon and Wildberries instructions for internal deployments |
 
 The patch replaces the targeted row's whole `config`, so the `system-prompt` row restates every key it owns. A deployment that already customizes the persona should merge its text with this one rather than applying both patches.
 
-The profile ships a second skill provider of its own (`providerName: seerfar-kb`, `includeDefaultRoots: false`) instead of configuring the base `skill-filesystem` row: `dsh-web-app` disables that host row because each Agent preset owns local discovery, while a host-plane provider registers into the registry layer every Agent reads. Its only root is `seerfar-kb/skills`, resolved from the working directory, so a deployment that runs from elsewhere sets `SEERFAR_KB_SKILLS` to the mounted corpus.
+The built-in provider reads `skills/` relative to the installed package. Its Seerfar workflows link to official seller references. Internal deployments can set `SEERFAR_KB_SKILLS` to the mounted corpus skills directory. Repository launches can also use the default `seerfar-kb/skills` path from the working directory. When the internal provider supplies a matching ID, it takes precedence over the built-in instructions.
 
 ### Required settings
 
@@ -55,20 +59,22 @@ The provider reads `SEERFAR_API_KEY` from the launch environment, or the credent
 
 ### Design philosophy
 
-The bundle owns only the composition and the persona. The provider, the tools, and their schemas stay in their own packages so another composition can reuse them; the persona is here because it is a product decision about how a Seerfar answer reads. The reporting rules are written as constraints the model can check itself against — name the source, separate inference from data, never promise a write — rather than as style preferences.
+The bundle owns the composition, persona, and Seerfar skill instructions. The Seerfar gateway, its tools and schemas, and the marketplace UI live in reusable packages. Both Seerfar skill providers register on the Host so every Agent preset can discover them through its scope chain.
 
 ### Source map
 
 | File | Role |
 |---|---|
-| [`cordis.patch.yml`](cordis.patch.yml) | The persona patch and the two inserted rows |
+| [`cordis.patch.yml`](cordis.patch.yml) | The persona patch and Seerfar plugin registrations |
+| [`src/index.ts`](src/index.ts) | Built-in skill provider registration |
+| [`skills/`](skills/) | Seerfar skill instructions distributed with the bundle |
 
 -----
 
 <a id="further-exploration"></a>
 ## Further Exploration
 
-- [dsh-tool-seerfar](../../seerfar/tool-seerfar/README.md) — the six tools the profile exposes.
+- [dsh-tool-seerfar](../../seerfar/tool-seerfar/README.md) — the six market tools.
 - [dsh-seerfar-open-api](../../seerfar/seerfar-open-api/README.md) — the provider and its credential reference.
 - [dsh-seerfar](../../seerfar/seerfar/README.md) — the query interface shared by providers and tools.
 - [Generated tool catalog](../../../docs/tool-catalog.md#deepseek-aidsh-tool-seerfar) — the exact tool schemas the profile's model sees.

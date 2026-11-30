@@ -3803,6 +3803,7 @@ export const CLIENT_SLOT_API: readonly ClientSlotEntry[] = [
       'client-ui-conversation ConversationPanel key \'conversation\'',
       'client-ui-plugin-manager PluginManagerPage',
       'client-ui-schedule TaskManagerPage',
+      'client-ui-skill-market SkillMarketPage',
       'experimental-client-ui-forge ReviewPage',
     ],
     replaceRisk: 'shadows-shipped-ui',
@@ -6094,6 +6095,7 @@ export const CLIENT_SLOT_API: readonly ClientSlotEntry[] = [
     occupants: [
       'client-ui-plugin-manager PluginsPanelIcon',
       'client-ui-schedule TaskManagerIcon',
+      'client-ui-skill-market SkillMarketIcon',
       'experimental-client-ui-forge ReviewNavIcon',
     ],
     replaceRisk: 'none',

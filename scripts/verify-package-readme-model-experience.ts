@@ -199,6 +199,7 @@ const SENTENCE_MODEL_EXPERIENCE: Readonly<Record<string, SentenceContract>> = {
   'packages/client/ui-settings-subagent': { kind: 'none', reason: 'Browser-side settings surface; registers no model surface.' },
   'packages/client/ui-settings-web-search': { kind: 'none', reason: 'Browser-side settings surface; registers no model surface.' },
   'packages/client/ui-settings-seerfar': { kind: 'none', reason: 'Browser-side settings surface; registers no model surface.' },
+  'packages/client/ui-skill-market': { kind: 'none', reason: 'The browser catalog prepares drafts for the existing skill invocation handler.' },
   'packages/seerfar/seerfar': { kind: 'none', reason: 'The package only declares the ctx.seerfar service and its query/result value types; dsh-tool-seerfar owns every model-visible schema, table, and source line.' },
   'packages/seerfar/seerfar-open-api': { kind: 'indirect', reason: 'The provider maps queries onto the vendor endpoint and returns vendor payloads; dsh-tool-seerfar owns every model-visible projection and rendering.' },
   'packages/client/ui-plan': { kind: 'indirect', reason: 'The chip dispatches /plan off; dsh-plan-mode owns the model-visible policy, exit tool, and logged state.' },

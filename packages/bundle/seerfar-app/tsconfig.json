@@ -19,6 +19,9 @@
     },
     {
       "path": "../../seerfar/tool-seerfar"
+    },
+    {
+      "path": "../../skill/skill-filesystem"
     }
   ]
 }

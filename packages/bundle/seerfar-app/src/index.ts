@@ -1,9 +1,20 @@
-/**
- * @deepseek-ai/dsh-seerfar-app — the Seerfar market-radar composition as a
- * profile bundle. The package's substance is `cordis.patch.yml`, declared by
- * the `dsh.bundle.patch` manifest field and resolved by the profile composer
- * through that field; this module carries no runtime API.
- * @module @deepseek-ai/dsh-seerfar-app
- */
+/** Register the skills shipped in the Seerfar profile package. */
+import { statSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
+import type { Context } from '@deepseek-ai/cordis'
+import { apply as applyFileSystem } from '@deepseek-ai/dsh-skill-filesystem'
 
-export {}
+/** The global skill registry owns discovery for every Agent preset. */
+export const inject = ['skills']
+
+/**
+ * Load the packaged Seerfar instructions independently of the launch directory.
+ * @param ctx - Host context with the global skill registry.
+ */
+export function apply(ctx: Context): void {
+  const bundledSkillDir = fileURLToPath(new URL('../skills/', import.meta.url))
+  if (!statSync(bundledSkillDir, { throwIfNoEntry: false })?.isDirectory()) {
+    throw new Error(`Seerfar skill directory is missing: ${bundledSkillDir}. Reinstall the Seerfar profile package.`)
+  }
+  applyFileSystem(ctx, { providerName: 'seerfar-built-in', includeDefaultRoots: false, bundledSkillDir, watch: false })
+}

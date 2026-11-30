@@ -25,6 +25,7 @@
   "files": [
     "lib/index.js",
     "cordis.patch.yml",
+    "skills",
     "lib/types/**/*.d.ts",
     "lib/types/**/*.d.ts.map",
     "lib/**/*.js.map",
@@ -39,6 +40,7 @@
   "dependencies": {
     "@deepseek-ai/dsh-api-seerfar-controller": "workspace:*",
     "@deepseek-ai/dsh-client-ui-settings-seerfar": "workspace:*",
+    "@deepseek-ai/dsh-client-ui-skill-market": "workspace:*",
     "@deepseek-ai/dsh-seerfar": "workspace:*",
     "@deepseek-ai/dsh-seerfar-open-api": "workspace:*",
     "@deepseek-ai/dsh-skill-filesystem": "workspace:*",
@@ -48,6 +50,7 @@
     "@deepseek-ai/cordis": "workspace:~"
   },
   "devDependencies": {
-    "@deepseek-ai/cordis": "workspace:~"
+    "@deepseek-ai/cordis": "workspace:~",
+    "@deepseek-ai/dsh-skill": "workspace:*"
   }
 }

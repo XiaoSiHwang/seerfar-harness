@@ -1,0 +1,99 @@
+/** Exercise the packaged Seerfar catalog and its handoff to the real composer. */
+import { mkdir, writeFile } from 'node:fs/promises'
+import { join } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { chromium, type Page } from 'playwright'
+import { expect, it, onTestFinished } from 'vitest'
+import { launchWebScaffold, type WebScaffold } from './scaffold.ts'
+import { connectFreshWorkspace, newEnglishPage, revealNavigationDrawer } from './support.ts'
+
+const overlay = fileURLToPath(new URL('../../../packages/bundle/seerfar-app/cordis.patch.yml', import.meta.url))
+const replay = fileURLToPath(new URL('../../../snapshots/session/text-turn/session.jsonl', import.meta.url))
+const pricing = 'Pricing and promotion'
+const skillId = 'wb-promotion-and-pricing'
+
+async function openMarket(scaffold: WebScaffold): Promise<Page> {
+  onTestFinished(() => scaffold.close())
+  const browser = await chromium.launch()
+  onTestFinished(() => browser.close())
+  const page = await newEnglishPage(browser)
+  await page.route('**/*', (route) => {
+    return new URL(route.request().url()).origin === new URL(scaffold.authenticatedUrl).origin
+      ? route.continue()
+      : route.abort()
+  })
+  await page.goto(scaffold.authenticatedUrl, { waitUntil: 'load' })
+  return page
+}
+
+it('browses locally and sends the built-in skill from a fresh conversation', async () => {
+  const scaffold = await launchWebScaffold({ extraOverlayPath: overlay, replayFixture: replay, compareReplaySession: false })
+  const page = await openMarket(scaffold)
+  await connectFreshWorkspace(page, scaffold.workspaceCwd)
+  const composer = page.locator('[data-composer-input]:visible')
+  const selected = page.locator('[data-row-key^="session:"][aria-selected="true"]')
+  const oldKey = await selected.getAttribute('data-row-key')
+  await composer.fill('Keep this draft')
+  await page.locator('input[type="file"]').setInputFiles({
+    name: 'market-draft.txt', mimeType: 'text/plain', buffer: Buffer.from('Keep this attachment'),
+  })
+  await page.getByText('market-draft.txt', { exact: true }).waitFor()
+
+  await page.getByRole('button', { name: 'Skill marketplace', exact: true }).click()
+  const market = page.getByRole('region', { name: 'Skill marketplace' })
+  const cards = market.getByRole('listitem')
+  await expect.poll(() => cards.count()).toBe(9)
+  await expect.poll(() => market.evaluate(element => getComputedStyle(element).colorScheme)).not.toBe('dark')
+  await page.emulateMedia({ colorScheme: 'dark' })
+  await page.waitForFunction(() => document.body.hasAttribute('data-ds-dark-theme'))
+  await page.setViewportSize({ width: 390, height: 844 })
+  await revealNavigationDrawer(page, 'en')
+  await page.getByRole('button', { name: 'Skill marketplace', exact: true }).click()
+  await expect.poll(() => market.evaluate(element => element.scrollWidth - element.clientWidth)).toBe(0)
+  await market.getByRole('button', { name: 'Ozon', exact: true }).click()
+  await expect.poll(() => cards.count()).toBe(2)
+  await market.getByRole('button', { name: 'Wildberries', exact: true }).click()
+  await expect.poll(() => cards.count()).toBe(7)
+  const search = market.getByRole('searchbox', { name: 'Search skills' })
+  await search.fill('Ozon')
+  await market.getByText('No matching skills').waitFor()
+  await search.fill('promo codes')
+  await market.getByRole('button', { name: `View details for ${pricing}` }).click()
+  const details = page.getByRole('dialog', { name: pricing })
+  await details.getByText('Example question', { exact: true }).waitFor()
+  await page.setViewportSize({ width: 1680, height: 1000 })
+  await details.getByRole('button', { name: 'Use', exact: true }).click()
+
+  await expect.poll(() => composer.innerText()).toContain(`/${skillId}`)
+  await expect.poll(() => composer.evaluate(element => element === document.activeElement)).toBe(true)
+  const newKey = await selected.getAttribute('data-row-key')
+  expect(newKey).not.toBe(oldKey)
+  await page.locator(`[data-row-key="${oldKey}"]`).click()
+  await expect.poll(() => composer.innerText()).toBe('Keep this draft')
+  await page.getByText('market-draft.txt', { exact: true }).waitFor()
+  await page.locator(`[data-row-key="${newKey}"]`).click()
+  await expect.poll(() => composer.innerText()).toContain(`/${skillId}`)
+
+  await composer.press('End')
+  await composer.pressSequentially('What should I check before a promotion?')
+  await expect.poll(() => composer.innerText()).toContain('What should I check before a promotion?')
+  const [id] = await Promise.all([scaffold.whenTurnSettled(), composer.press('Enter')])
+  const messages = scaffold.ctx.agents.get(id)?.session.snapshotEvents().filter(event => event.type === 'user/message')
+  expect(messages?.map(event => event.data.source)).toContainEqual({
+    kind: 'skill-invocation', name: skillId, form: 'instructions',
+  })
+})
+
+it('reports a same-name workspace skill without opening it', async () => {
+  const scaffold = await launchWebScaffold({ extraOverlayPath: overlay })
+  const directory = join(scaffold.workspaceCwd, 'workspace', '.dsh', 'skills', skillId)
+  await mkdir(directory, { recursive: true })
+  await writeFile(join(directory, 'SKILL.md'), `---\nname: ${skillId}\ndescription: Local promotion instructions\n---\n\nUse the local promotion checklist.\n`)
+  const page = await openMarket(scaffold)
+  await connectFreshWorkspace(page, scaffold.workspaceCwd)
+  await page.getByRole('button', { name: 'Skill marketplace', exact: true }).click()
+  const market = page.getByRole('region', { name: 'Skill marketplace' })
+  await market.getByRole('button', { name: `Use ${pricing}`, exact: true }).click()
+  await expect.poll(() => market.getByRole('alert').innerText()).toContain('A workspace skill uses the same name')
+  expect(await market.isVisible()).toBe(true)
+})

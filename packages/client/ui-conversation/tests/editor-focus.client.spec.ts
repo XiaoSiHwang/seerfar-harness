@@ -104,6 +104,43 @@ it.each([
   expect(f.domSelection()).toEqual(dom)
 })
 
+it('focuses a pending draft after the editor mounts and consumes the request once', async () => {
+  const f = fixture()
+  f.editor.setRootElement(null)
+  f.outside.focus()
+  f.runtime.requestFocus()
+  await Promise.resolve()
+  expect(document.activeElement).toBe(f.outside)
+
+  f.editor.setRootElement(f.root)
+  await Promise.resolve()
+  expect(document.activeElement).toBe(f.root)
+  f.outside.focus()
+  f.editor.setRootElement(null)
+  f.editor.setRootElement(f.root)
+  await Promise.resolve()
+  expect(document.activeElement).toBe(f.outside)
+})
+
+it('does not focus a read-only or detached draft editor', async () => {
+  const f = fixture()
+  f.outside.focus()
+  f.editor.setEditable(false)
+  f.runtime.requestFocus()
+  await Promise.resolve()
+  expect(document.activeElement).toBe(f.outside)
+
+  f.editor.setEditable(true)
+  f.runtime.requestFocus()
+  f.editor.setRootElement(null)
+  await Promise.resolve()
+  expect(document.activeElement).toBe(f.outside)
+  f.card.remove()
+  f.editor.setRootElement(f.root)
+  await Promise.resolve()
+  expect(document.activeElement).toBe(f.outside)
+})
+
 it('keeps background insertion and undo outside the editor until focus is explicitly restored', () => {
   const f = fixture()
   const selected = f.selection()

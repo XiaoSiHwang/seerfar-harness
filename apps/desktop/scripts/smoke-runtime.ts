@@ -7,6 +7,7 @@ import { join } from 'node:path'
 import { execFile } from 'node:child_process'
 import { promisify } from 'node:util'
 import { fileURLToPath } from 'node:url'
+import { SKILLS } from '../../../packages/client/ui-skill-market/src/client/catalog.ts'
 import { readPrimaryRuntime, workspaceDependencyPaths } from '../../../packages/skill/tool-workspace-dependencies/src/index.ts'
 import { DesktopHostProcess } from '../src/host-process.ts'
 import { createPluginProfile } from '../src/project-manager.ts'
@@ -26,7 +27,7 @@ export function assertOfficeSkillsLoadable(results: ReadonlyArray<{ readonly nam
 }
 
 /**
- * Check CLI package operations, Host startup, its frontend, external plugins, packaged Office skill loading,
+ * Check CLI package operations, Host startup, its frontend, external plugins, packaged skill loading,
  * and real Office rendering, conversion, and recalculation.
  * @param root - Materialized dsh resources.
  * @param node - Prepared target Electron executable.
@@ -40,7 +41,7 @@ export async function smokeDesktopRuntime(
 ): Promise<void> {
   const home = mkdtempSync(join(tmpdir(), 'dsh-desktop-smoke-'))
   const profile = join(home, 'profiles', 'desktop')
-  const hostEnvironment = {
+  const hostEnvironment: NodeJS.ProcessEnv = {
     ...Object.fromEntries(Object.entries(environment).filter(([name]) => !/^(?:npm|pnpm|corepack)_/iu.test(name))),
     DSH_HOME: home, HOME: home, USERPROFILE: home,
     XDG_CONFIG_HOME: home, XDG_CACHE_HOME: home, XDG_STATE_HOME: home,
@@ -48,6 +49,7 @@ export async function smokeDesktopRuntime(
     npm_config_userconfig: join(home, 'npmrc'), npm_config_globalconfig: join(home, 'npmrc'),
     npm_config_store_dir: join(home, 'store'), npm_config_enable_global_virtual_store: 'false',
   }
+  delete hostEnvironment.SEERFAR_KB_SKILLS
   const host = new DesktopHostProcess(node, root, profile, {
     environment: hostEnvironment, primaryRuntime: join(resourcesRuntime, 'primary-runtime'),
     packageManager: { pnpm: join(resourcesRuntime, 'primary-runtime', 'dependencies', 'pnpm', 'bin', 'pnpm.mjs'), nodeBin: join(resourcesRuntime, 'bin') },
@@ -118,11 +120,12 @@ export function apply(ctx) {
   ctx.effect(() => ctx.webServer.register({ kind: 'exact', path: '/desktop-smoke-skills',
     async handler(_request, response) {
       try {
-        const names = ${JSON.stringify(OFFICE_SKILLS)}
-        const listed = new Set((await ctx.skills.list()).map(skill => skill.name))
+        const names = ${JSON.stringify([...OFFICE_SKILLS, ...SKILLS.map(skill => skill.id)])}
+        const listed = new Map((await ctx.skills.list()).map(skill => [skill.name, skill]))
         const loaded = await Promise.all(names.map(async name => {
-          const skill = listed.has(name) ? await ctx.skills.get(name) : undefined
-          return { name, bytes: skill?.content.length ?? 0 }
+          const entry = listed.get(name)
+          const skill = entry === undefined ? undefined : await ctx.skills.get(name)
+          return { name, provider: entry?.provider, bytes: skill?.content.length ?? 0 }
         }))
         response.end(JSON.stringify(loaded))
       } catch (error) {
@@ -202,10 +205,14 @@ export function apply(ctx) {
       throw new Error(`desktop runtime: bundled pnpm plugin installation failed: ${installationResult}`)
     }
     const skills = await fetch(new URL('/desktop-smoke-skills', ready.url), { headers: { cookie }, signal: AbortSignal.timeout(120_000) })
-    if (!skills.ok) throw new Error(`desktop runtime: Office skill loading failed: ${await skills.text()}`)
-    const loadedSkills = await skills.json() as { name: string; bytes: number }[]
+    if (!skills.ok) throw new Error(`desktop runtime: packaged skill loading failed: ${await skills.text()}`)
+    const loadedSkills = await skills.json() as { name: string; bytes: number; provider?: string }[]
     assertOfficeSkillsLoadable(loadedSkills)
-    console.log('desktop runtime: packaged Office skills listed and loaded')
+    const packaged = new Set(loadedSkills.filter(skill => skill.provider === 'seerfar-built-in' && skill.bytes > 0)
+      .map(skill => skill.name))
+    const missing = SKILLS.filter(skill => !packaged.has(skill.id)).map(skill => skill.id)
+    if (missing.length > 0) throw new Error(`desktop runtime: missing packaged Seerfar skills: ${missing.join(', ')}`)
+    console.log(`desktop runtime: Office and ${SKILLS.length} Seerfar skills listed and loaded`)
     for (const { extension } of inputs) {
       const converted = await fetch(new URL(`/desktop-smoke-office/${extension}`, ready.url), {
         headers: { cookie }, signal: AbortSignal.timeout(120_000),

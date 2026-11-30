@@ -240,8 +240,9 @@ export function pinCurrentBlank(
 export type ArchivedFilter = 'default' | 'show' | 'only'
 
 /**
- * Ordinary sessions are visible; among blank sessions, only the current one
- * is visible. Subagent children use their parent header catalog, and side
+ * Ordinary sessions and blank sessions with drafts are visible. A blank with
+ * an empty composer is visible only while it is current. Subagent children use
+ * their parent header catalog, and side
  * conversations open from their source Session's right Sidebar; archived
  * sessions follow the archived filter, while their accounting slots remain
  * either way so unarchiving restores position.
@@ -253,7 +254,7 @@ function sessionVisible(
   archivedFilter: ArchivedFilter,
 ): boolean {
   if (session.origin === 'subagent' || session.origin === 'side') return false
-  if (session.blank && session.id !== current) return false
+  if (session.blank && session.id !== current && (session.retainedBy.draft ?? 0) === 0) return false
   switch (archivedFilter) {
     case 'default':
       return !archived.has(session.id)

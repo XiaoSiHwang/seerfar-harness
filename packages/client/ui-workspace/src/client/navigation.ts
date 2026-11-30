@@ -6,7 +6,6 @@ import type { ClientRemote, DirectoryListing, RemoteFailure } from '@deepseek-ai
 import type {
   ISessions,
   SessionCreateError,
-  SessionBinding,
   SessionReference,
   SessionTarget,
   SessionListState,
@@ -36,6 +35,19 @@ interface MainSelection {
 export interface StartSessionOptions extends DraftInitializationOptions {
   /** Agent preset the Session runs; the Host default when omitted. */
   readonly agentPreset?: string
+}
+
+/** Preparation for a feature that opens its own new conversation. */
+export interface FreshSessionOptions {
+  /** Text to prefill in the new conversation. */
+  readonly prompt: string
+  /**
+   * Check the created Session before populating its draft or opening it.
+   * @param sessionId - newly created target.
+   * @param signal - aborted when another navigation supersedes this one.
+   * @returns true to open it, false to leave the current selection in place.
+   */
+  readonly canOpen: (sessionId: SessionId, signal: AbortSignal) => Promise<boolean>
 }
 
 /** Workspace archive and directory operations consumed by Client UI domains. */
@@ -91,6 +103,14 @@ export interface UiWorkspace {
    * whether existing text or attachments are kept, replaced, or followed by the prompt.
    */
   startSession(workspaceId?: WorkspaceId, options?: StartSessionOptions): void
+  /**
+   * Create and prefill a separate conversation in the current or most recent Workspace.
+   * Initialize the default Workspace if no Workspace is available.
+   * @param options - draft text and the target Session check.
+   * @returns whether the new conversation opened, including after navigation supersession.
+   * @throws when creation, validation, or draft preparation fails.
+   */
+  startFreshSession(options: FreshSessionOptions): Promise<boolean>
   /**
    * Archive a Session and clear it when it is the current selection.
    * @param sessionId - Session to archive.
@@ -368,16 +388,7 @@ class UiWorkspaceService extends Service implements UiWorkspace {
     const draftOptions = options === undefined ? undefined : draft
     const initializeDraft = draftOptions !== undefined && (draftOptions.prompt !== undefined
       || (draftOptions.whenDraftExists ?? (draftOptions.clearPreviousDraft === true ? 'replace' : 'keep')) === 'replace')
-    const workspace = this.workspaces.list.getSnapshot()
-    const sessions = this.sessions.list.getSnapshot()
-    const current = this.mainReference?.sessionId
-    const currentWorkspaceId = current === undefined
-      ? undefined
-      : workspace.items.find(item => item.sessionIds.includes(current))?.workspaceId
-    const recent = workspace.phase === 'ready' && sessions.phase === 'ready'
-      ? recentWorkspace(workspace.items, sessions.byId)
-      : undefined
-    const target = workspaceId ?? currentWorkspaceId ?? recent
+    const target = workspaceId ?? this.startWorkspace()
     if (target === undefined) {
       if (initializeDraft) {
         this.notify({ kind: 'createFailed', message: this.ctx.locale.bind('workspace')('draft.workspaceRequired') })
@@ -386,19 +397,51 @@ class UiWorkspaceService extends Service implements UiWorkspace {
       this.clearMain()
       return
     }
-    const opening = this.openWorkspace(target, initializeDraft ? (id) => {
-      const binding = this.sessions.binding(id)
-      if (binding === undefined) this.draftPreparationFailed()
-      this.prepareDraft(binding, draftOptions)
-    } : undefined, agentPreset === undefined ? {} : { agentPreset })
+    const opening = this.openWorkspace(target, initializeDraft
+      ? (id) => { this.prepareDraft(id, draftOptions) }
+      : undefined, agentPreset === undefined ? {} : { agentPreset })
     void opening.catch(
       (reason: unknown) => { console.warn('new session failed:', reason) },
     )
   }
 
-  private prepareDraft(binding: SessionBinding, options: DraftInitializationOptions): void {
+  async startFreshSession(options: FreshSessionOptions): Promise<boolean> {
+    const { prompt, canOpen } = options
+    const navigation = AbortSignal.any([this.ctx.layout.beginNavigation(), this.lifetime.signal])
+    try {
+      const workspaceId = this.startWorkspace() ?? (await this.workspaces.initializeDefault(navigation))?.workspaceId
+      navigation.throwIfAborted()
+      if (workspaceId === undefined) throw new Error('Could not initialize a Workspace')
+      const id = await this.sessions.create({ workspaceId })
+      navigation.throwIfAborted()
+      if (!await canOpen(id, navigation)) return false
+      navigation.throwIfAborted()
+      this.replaceMain(id, navigation, 'reveal', (target) => {
+        this.prepareDraft(target, { prompt, focus: true })
+      })
+      return true
+    } catch (error) {
+      if (navigation.aborted) return false
+      throw error
+    }
+  }
+
+  private startWorkspace(): WorkspaceId | undefined {
+    const workspace = this.workspaces.list.getSnapshot()
+    const sessions = this.sessions.list.getSnapshot()
+    const current = this.mainReference?.sessionId
+    const selected = current === undefined
+      ? undefined
+      : workspace.items.find(item => item.sessionIds.includes(current))?.workspaceId
+    return selected ?? (workspace.phase === 'ready' && sessions.phase === 'ready'
+      ? recentWorkspace(workspace.items, sessions.byId)
+      : undefined)
+  }
+
+  private prepareDraft(id: SessionId, options: DraftInitializationOptions): void {
+    const binding = this.sessions.binding(id)
     const conversation = this.ctx.get('conversation')
-    if (conversation === undefined) this.draftPreparationFailed()
+    if (binding === undefined || conversation === undefined) this.draftPreparationFailed()
     if (conversation.input.requestDraftInitialization(binding, options) === 'blocked') this.draftPreparationFailed()
   }
 

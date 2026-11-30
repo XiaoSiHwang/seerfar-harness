@@ -9,7 +9,7 @@ kind: "package-bundle"
 
 ## 概述
 
-`dsh-seerfar-app` 是 Seerfar 市场雷达的 profile 层。它把分析角色与报告规则补丁进系统提示，然后插入 Open API 提供方与六个 Seerfar 工具。当 Session 需要以带引用的厂商证据——而不是泛泛建议——回答市场问题（进入哪个类目、采购哪个商品、关注哪个细分）时选择它。它不挂载自己的存储、UI 或模型提供方；profile 模板把它排在 `dsh-base` 与 `dsh-web-app` 之后组合。
+`dsh-seerfar-app` 是 Seerfar 市场雷达的 profile 层。它把分析角色与报告规则补丁进系统提示，然后插入 Open API 提供方与六个 Seerfar 工具。当 Session 需要以带引用的厂商证据——而不是泛泛建议——回答市场问题（进入哪个类目、采购哪个商品、关注哪个细分）时选择它。profile 模板把它排在 `dsh-base` 与 `dsh-web-app` 之后组合。
 
 ## 目录
 
@@ -28,8 +28,10 @@ kind: "package-bundle"
 选择随附的 `seerfar` profile，或把本包插入一个已经包含宿主行的组合。
 
 ```sh
-SEERFAR_API_KEY=<key> pnpm dsh --profile seerfar "Which tea categories on Wildberries grew fastest last quarter?"
+pnpm dsh --profile seerfar
 ```
+
+从侧栏打开**技能市场**，可浏览 2 个 Ozon 技能和 7 个 Wildberries 技能。可按平台筛选，也可搜索名称和用途。点击**使用**会打开新会话，预填可编辑的斜杠调用。目录和内置技能指引无需连接外部市场。
 
 ### Profile 增加的内容
 
@@ -38,11 +40,13 @@ SEERFAR_API_KEY=<key> pnpm dsh --profile seerfar "Which tea categories on Wildbe
 | `system-prompt` | `@deepseek-ai/dsh-system-prompt` | 用分析角色与报告规则替换人设文本 |
 | `seerfar` | `@deepseek-ai/dsh-seerfar-open-api` | 基于 Open API 提供 `ctx.seerfar` |
 | `tool-seerfar` | `@deepseek-ai/dsh-tool-seerfar` | 注册六个市场工具 |
-| `skill-seerfar-kb` | `@deepseek-ai/dsh-skill-filesystem` | 从 `seerfar-kb/skills` 提供 Wildberries 帮助中心技能 |
+| `skill-seerfar-built-in` | `@deepseek-ai/dsh-seerfar-app` | 加载随包分发的 9 个技能指引 |
+| `ui-skill-market` | `@deepseek-ai/dsh-client-ui-skill-market` | 为 Seerfar Web 和 Desktop 添加技能市场 |
+| `skill-seerfar-kb` | `@deepseek-ai/dsh-skill-filesystem` | 为内部部署加载可选的 Ozon 和 Wildberries 技能指引 |
 
 补丁会替换目标行的整个 `config`，因此 `system-prompt` 行重申它拥有的每个键。已经自定义人设的部署应合并文本，而不是同时应用两个补丁。
 
-profile 自带一个独立的技能提供者（`providerName: seerfar-kb`、`includeDefaultRoots: false`），而不是配置基础 `skill-filesystem` 行：`dsh-web-app` 禁用了该宿主行，因为本地发现由每个 Agent 预设拥有，而宿主平面的提供者注册进所有 Agent 都读取的注册表层。它只扫描 `seerfar-kb/skills`，并按工作目录解析，因此在其他目录启动的部署需用 `SEERFAR_KB_SKILLS` 指向挂载的语料。
+内置技能提供方从安装包相对路径读取 `skills/`，其中的 Seerfar 指引附有官方卖家资料链接。内部部署可将 `SEERFAR_KB_SKILLS` 指向挂载的语料技能目录。从仓库启动时也可使用相对工作目录的默认路径 `seerfar-kb/skills`。若内部提供方提供相同 ID 的技能，则优先使用内部指引。
 
 ### 必需的设置
 
@@ -55,20 +59,22 @@ profile 自带一个独立的技能提供者（`providerName: seerfar-kb`、`inc
 
 ### 设计理念
 
-本包只拥有组合与人设。提供方、工具及其 schema 留在各自的包里，以便其他组合复用；人设放在这里，因为它是关于 Seerfar 回答应该怎样呈现的产品决策。报告规则写成模型可以自我检查的约束——标明来源、区分推断与数据、绝不承诺写操作——而不是风格偏好。
+本包维护组合、人设和 Seerfar 技能指引。Seerfar 网关、工具和 schema，以及技能市场界面位于可独立复用的包。两个 Seerfar 技能提供方都注册在 Host，每个 Agent 预设均可沿自身作用域查找。
 
 ### 源码映射
 
 | 文件 | 角色 |
 |---|---|
-| [`cordis.patch.yml`](cordis.patch.yml) | 人设补丁与插入的两行 |
+| [`cordis.patch.yml`](cordis.patch.yml) | 人设补丁和 Seerfar 插件注册 |
+| [`src/index.ts`](src/index.ts) | 内置技能提供方注册 |
+| [`skills/`](skills/) | 随 bundle 分发的 Seerfar 技能指引 |
 
 -----
 
 <a id="further-exploration"></a>
 ## 进一步探索
 
-- [dsh-tool-seerfar](../../seerfar/tool-seerfar/README.zh.md)——profile 暴露的六个工具。
+- [dsh-tool-seerfar](../../seerfar/tool-seerfar/README.zh.md)——六个市场工具。
 - [dsh-seerfar-open-api](../../seerfar/seerfar-open-api/README.zh.md)——提供方及其凭据引用。
 - [dsh-seerfar](../../seerfar/seerfar/README.zh.md)——提供方与工具共享的查询接口。
 - [生成工具目录](../../../docs/tool-catalog.zh.md#deepseek-aidsh-tool-seerfar)——profile 的模型看到的精确工具 schema。

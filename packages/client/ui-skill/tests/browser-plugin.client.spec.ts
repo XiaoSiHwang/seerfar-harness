@@ -30,7 +30,7 @@ import { SkillRow as SkillToolRow } from '../src/client/SkillRow.tsx'
 import { SkillReference, type SkillReferenceInjected } from '../src/client/SkillReference.tsx'
 import { UserTextRegistry } from '../../ui-conversation/src/client/conversation/user-text-registry.ts'
 
-type SkillRow = { name: string; description: string; whenToUse?: string; path?: string; modelInvocable?: boolean }
+type SkillRow = { name: string; provider: string; description: string; whenToUse?: string; path?: string; modelInvocable?: boolean }
 type ListResult =
   | { ok: true; value: { skills: SkillRow[] } }
   | { ok: false; error: RemoteFailure }
@@ -98,9 +98,9 @@ async function bench(list: ListFn, addressed?: SessionId, opening: Pick<SessionF
 }
 
 const CATALOG: SkillRow[] = [
-  { name: 'commit-helper', description: 'commit flow', modelInvocable: true },
-  { name: 'code-review', description: 'review flow', whenToUse: 'reviews', modelInvocable: true },
-  { name: 'deploy', description: 'deploy flow', modelInvocable: true },
+  { name: 'commit-helper', provider: 'filesystem', description: 'commit flow', modelInvocable: true },
+  { name: 'code-review', provider: 'filesystem', description: 'review flow', whenToUse: 'reviews', modelInvocable: true },
+  { name: 'deploy', provider: 'filesystem', description: 'deploy flow', modelInvocable: true },
 ]
 
 const listOk = (skills: SkillRow[]): ListFn => () => Promise.resolve({ ok: true as const, value: { skills } })
@@ -480,8 +480,8 @@ describe('pick lands plain text', () => {
 describe('user-only marking', () => {
   it('prefixes the description of candidates the model cannot invoke', async () => {
     const rows: SkillRow[] = [
-      { name: 'shared-skill', description: 'both surfaces', modelInvocable: true },
-      { name: 'user-only-skill', description: 'user surface only', modelInvocable: false },
+      { name: 'shared-skill', provider: 'filesystem', description: 'both surfaces', modelInvocable: true },
+      { name: 'user-only-skill', provider: 'filesystem', description: 'user surface only', modelInvocable: false },
     ]
     const { source } = await bench(listOk(rows))
     const candidates = await source.candidates(proj('s1'), req(''))
@@ -494,8 +494,8 @@ describe('user-only marking', () => {
 
 describe('reference preview', () => {
   const rows: SkillRow[] = [
-    { name: 'review', description: 'Review', path: '/skills/review/SKILL.md' },
-    { name: 'virtual', description: 'Virtual' },
+    { name: 'review', provider: 'filesystem', description: 'Review', path: '/skills/review/SKILL.md' },
+    { name: 'virtual', provider: 'test', description: 'Virtual' },
   ]
 
   it('routes sent skill previews through the reference entry’s own Session and ignores an absent scope', async () => {

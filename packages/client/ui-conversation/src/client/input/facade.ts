@@ -359,15 +359,18 @@ export class SessionInputShell implements SessionInput {
     const whenDraftExists = options.whenDraftExists ?? (options.clearPreviousDraft === true ? 'replace' : 'keep')
     if (whenDraftExists === 'replace') {
       this.setDraft(options.prompt ?? '')
+      if (options.focus === true) this.draftEditor.requestFocus()
       return 'applied'
     }
     if (options.prompt === undefined) return 'preserved'
     if (this.snapshot.draft === '' && this.attachmentIds.length === 0) {
       this.setDraft(options.prompt)
+      if (options.focus === true) this.draftEditor.requestFocus()
       return 'applied'
     }
     if (whenDraftExists === 'keep') return 'preserved'
     this.draftEditor.appendDraft(options.prompt)
+    if (options.focus === true) this.draftEditor.requestFocus()
     return 'applied'
   }
 

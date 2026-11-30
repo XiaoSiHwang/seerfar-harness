@@ -54,16 +54,9 @@ interface ConversationAttachmentFace {
   releaseDraftAttachment(id: DraftAttachmentId): void
 }
 
-declare module '@deepseek-ai/dsh-api-session-controller/client' {
-  interface SessionReferenceSourceMap {
-    /** A Session whose composer draft holds attachments, kept without its event connection. */
-    draft: unknown
-  }
-}
-
-/** Whether a draft must keep its Session: it holds browser-owned attachments that nothing can restore. */
+/** Keep blank drafts reachable and retain attachments for as long as they exist. */
 function draftNeedsHold(input: InputState, session: SessionSnapshot): boolean {
-  return input.attachmentIds.length > 0 && !session.removed
+  return !session.removed && (input.attachmentIds.length > 0 || (session.blank && input.draft.trim() !== ''))
 }
 
 /** Per-Session marker that a page unload discarded the draft's browser-owned attachments. */
@@ -105,11 +98,11 @@ export class InputHub implements SessionInputResolver {
   ) {
     // An unloading page discards the attachments of every draft that holds its Session.
     rootCtx.effect(() => {
-      const onHide = (): void => { writeUnloadMarks(this.draftHeldSessions()) }
+      const onHide = (): void => { writeUnloadMarks(this.draftAttachmentSessions()) }
       // A back-forward cache restore keeps the drafts, so the marks just written are stale.
       const onShow = (event: PageTransitionEvent): void => {
         if (!event.persisted) return
-        for (const sessionId of this.draftHeldSessions()) takeUnloadMark(sessionId)
+        for (const sessionId of this.draftAttachmentSessions()) takeUnloadMark(sessionId)
       }
       window.addEventListener('pagehide', onHide)
       window.addEventListener('pageshow', onShow)
@@ -239,8 +232,8 @@ export class InputHub implements SessionInputResolver {
   }
 
   /**
-   * Hold the Session without its event connection while its draft has attachments, so leaving the recent views
-   * keeps the scope, and with it the shell and its attachments.
+   * Keep an unsent blank conversation reachable and keep its browser-owned attachments resident after navigation.
+   * The hold leaves the event connection free to close.
    * @returns disposer releasing the hold.
    */
   private holdDraft(binding: SessionBinding, shell: SessionInputShell): () => void {
@@ -269,12 +262,14 @@ export class InputHub implements SessionInputResolver {
     }
   }
 
-  /** Sessions a draft reference currently holds. */
-  private draftHeldSessions(): SessionId[] {
+  /** Sessions whose draft attachments would be lost if the page unloaded. */
+  private draftAttachmentSessions(): SessionId[] {
     const sessions = this.sessions()
     // byId also lists retained subagent Sessions outside the Host list.
-    return (Object.keys(sessions.list.getSnapshot().byId) as SessionId[])
-      .filter(id => (sessions.retainInfo(id).getSnapshot().retainedBy.draft ?? 0) > 0)
+    return (Object.keys(sessions.list.getSnapshot().byId) as SessionId[]).filter((id) => {
+      const binding = sessions.binding(id)
+      return binding !== undefined && (this.shells.get(binding)?.snapshot.attachmentIds.length ?? 0) > 0
+    })
   }
 
   /**

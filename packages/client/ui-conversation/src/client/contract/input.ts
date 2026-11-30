@@ -254,6 +254,8 @@ export interface SessionInputResolver {
 /** Initial text for a target Session; attachments remain under their existing owner. */
 export interface DraftInitializationOptions {
   readonly prompt?: string
+  /** Focus the Composer when it displays the initialized draft. */
+  readonly focus?: boolean
   /** `true` acts as `whenDraftExists: 'replace'`; ignored when `whenDraftExists` is set. */
   readonly clearPreviousDraft?: boolean
   /**
@@ -314,6 +316,13 @@ export interface InputNotice {
 
 /** Guard union of the scoped consume-token event, checked by the shell. */
 export type ConsumeTokenGuard = ConsumeTokenRequest['guard']
+
+declare module '@deepseek-ai/dsh-api-session-controller/client' {
+  interface SessionReferenceSourceMap {
+    /** A Session kept for an unsent blank conversation or browser-owned attachments, without its event connection. */
+    draft: unknown
+  }
+}
 
 /** Published input state (the currency; per-session). */
 export interface InputState {
