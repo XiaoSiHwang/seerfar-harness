@@ -1,0 +1,31 @@
+# Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write seerfar-kb/README.md
+/seerfar-kb-marketplace-documentation-corpus:
+  en: ef72ad4bf991c330
+  zh: f76d101d521142d3
+/seerfar-kb-marketplace-documentation-corpus/why-a-markdown-corpus-instead-of-a-vector-store:
+  en: a81f9ce75f0fc0c3
+  zh: c4548d39c045455d
+/seerfar-kb-marketplace-documentation-corpus/layout:
+  en: 8b34bd9596c0e4ee
+  zh: 66a1d11e2ed62085
+/seerfar-kb-marketplace-documentation-corpus/harness-wiring:
+  en: 4061e7d2848cdf2b
+  zh: e4e5b5d98d9e7132
+/seerfar-kb-marketplace-documentation-corpus/weekly-update-flow:
+  en: e4c2804cb052a97f
+  zh: 21b6925388137844
+/seerfar-kb-marketplace-documentation-corpus/citation-rules-skills-and-model-together:
+  en: ff3f597e7418127c
+  zh: f7f3c2d17145e049
+/seerfar-kb-marketplace-documentation-corpus/adding-a-platform-ozon-for-example:
+  en: a2aeab0d891fd184
+  zh: 46921192a047b659
+/seerfar-kb-marketplace-documentation-corpus/acceptance:
+  en: 4ae4a1973932d169
+  zh: 1309b1aa3862fca7
+/seerfar-kb-marketplace-documentation-corpus/copyright:
+  en: 96b2695e04314fe6
+  zh: f586da45e8399383

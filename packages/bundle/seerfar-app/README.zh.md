@@ -38,8 +38,11 @@ SEERFAR_API_KEY=<key> pnpm dsh --profile seerfar "Which tea categories on Wildbe
 | `system-prompt` | `@deepseek-ai/dsh-system-prompt` | 用分析角色与报告规则替换人设文本 |
 | `seerfar` | `@deepseek-ai/dsh-seerfar-open-api` | 基于 Open API 提供 `ctx.seerfar` |
 | `tool-seerfar` | `@deepseek-ai/dsh-tool-seerfar` | 注册六个市场工具 |
+| `skill-seerfar-kb` | `@deepseek-ai/dsh-skill-filesystem` | 从 `seerfar-kb/skills` 提供 Wildberries 帮助中心技能 |
 
 补丁会替换目标行的整个 `config`，因此 `system-prompt` 行重申它拥有的每个键。已经自定义人设的部署应合并文本，而不是同时应用两个补丁。
+
+profile 自带一个独立的技能提供者（`providerName: seerfar-kb`、`includeDefaultRoots: false`），而不是配置基础 `skill-filesystem` 行：`dsh-web-app` 禁用了该宿主行，因为本地发现由每个 Agent 预设拥有，而宿主平面的提供者注册进所有 Agent 都读取的注册表层。它只扫描 `seerfar-kb/skills`，并按工作目录解析，因此在其他目录启动的部署需用 `SEERFAR_KB_SKILLS` 指向挂载的语料。
 
 ### 必需的设置
 

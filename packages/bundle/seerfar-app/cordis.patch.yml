@@ -46,3 +46,20 @@
       name: '@deepseek-ai/dsh-api-seerfar-controller'
     - id: ui-settings-seerfar
       name: '@deepseek-ai/dsh-client-ui-settings-seerfar'
+
+# ── platform documentation corpus ───────────────────────────────────────────
+
+# The Wildberries help-center mirror and its domain skills live in seerfar-kb/
+# at the repository root. Deployments that run from another directory point
+# SEERFAR_KB_SKILLS at the mounted copy.
+# A host-plane provider of its own: web-app disables the base host row so each
+# preset owns local discovery, while deployment-level providers register into
+# the registry's global layer that every Agent's scope chain reads.
+- insert:
+    - id: skill-seerfar-kb
+      name: '@deepseek-ai/dsh-skill-filesystem'
+      config:
+        providerName: seerfar-kb
+        includeDefaultRoots: false
+        customSkillDirs:
+          - !!js process.env.SEERFAR_KB_SKILLS ?? 'seerfar-kb/skills'

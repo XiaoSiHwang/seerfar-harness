@@ -38,8 +38,11 @@ SEERFAR_API_KEY=<key> pnpm dsh --profile seerfar "Which tea categories on Wildbe
 | `system-prompt` | `@deepseek-ai/dsh-system-prompt` | Replaces the persona text with the analyst role and reporting rules |
 | `seerfar` | `@deepseek-ai/dsh-seerfar-open-api` | Serves `ctx.seerfar` over the Open API |
 | `tool-seerfar` | `@deepseek-ai/dsh-tool-seerfar` | Registers the six market tools |
+| `skill-seerfar-kb` | `@deepseek-ai/dsh-skill-filesystem` | Serves the Wildberries help-center skills from `seerfar-kb/skills` |
 
 The patch replaces the targeted row's whole `config`, so the `system-prompt` row restates every key it owns. A deployment that already customizes the persona should merge its text with this one rather than applying both patches.
+
+The profile ships a second skill provider of its own (`providerName: seerfar-kb`, `includeDefaultRoots: false`) instead of configuring the base `skill-filesystem` row: `dsh-web-app` disables that host row because each Agent preset owns local discovery, while a host-plane provider registers into the registry layer every Agent reads. Its only root is `seerfar-kb/skills`, resolved from the working directory, so a deployment that runs from elsewhere sets `SEERFAR_KB_SKILLS` to the mounted corpus.
 
 ### Required settings
 

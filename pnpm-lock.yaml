@@ -3255,6 +3255,9 @@ importers:
       '@deepseek-ai/dsh-seerfar-open-api':
         specifier: workspace:*
         version: link:../../seerfar/seerfar-open-api
+      '@deepseek-ai/dsh-skill-filesystem':
+        specifier: workspace:*
+        version: link:../../skill/skill-filesystem
       '@deepseek-ai/dsh-tool-seerfar':
         specifier: workspace:*
         version: link:../../seerfar/tool-seerfar
