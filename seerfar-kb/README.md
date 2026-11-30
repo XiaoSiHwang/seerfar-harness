@@ -22,19 +22,27 @@ English | [中文](README.zh.md)
 
 ```
 seerfar-kb/
+├── articles/
+│   ├── <top category>/<slug>.md
+│   ├── ozon-local/<slug>.md
+│   └── ozon-crossborder/<slug>.md
+├── glossary/ru-zh.json
 ├── manifest.jsonl
-├── articles/<top category>/<slug>.md
+├── manifest.ozon-local.jsonl
+├── manifest.ozon-crossborder.jsonl
 ├── skills/<domain skill>/SKILL.md
 ├── skills/<domain skill>/INDEX.md
 ├── tools/wb-sync.mjs
+├── tools/ozon-sync.mjs
 └── evals/questions.md
 ```
 
-- `manifest.jsonl` — per-article metadata: url, subcategory, official update date, content hash. Generated.
-- `articles/<top category>/<slug>.md` — the body mirror. Generated; never hand-edited.
+- `manifest*.jsonl` — per-article metadata: url, subcategory, official update date, content hash. Generated, one file per platform so the two Ozon tracks never share a record.
+- `articles/...` — the body mirrors. Generated; never hand-edited.
+- `glossary/ru-zh.json` — Russian to Chinese term map, used for index titles and keyword recall only.
 - `skills/<domain skill>/SKILL.md` — hand-written: when to use the skill, how to look up, citation rules.
 - `skills/<domain skill>/INDEX.md` — generated index of that domain's articles: title, subcategory, update date.
-- `tools/wb-sync.mjs` — the synchronizer: fetch, render Markdown, write the manifest, rebuild the indexes.
+- `tools/wb-sync.mjs`, `tools/ozon-sync.mjs` — the synchronizers: fetch, render Markdown, write the manifest, rebuild the indexes.
 - `evals/questions.md` — the regression set of high-frequency operator questions.
 
 Every article opens with frontmatter; `volatile: true` marks an article carrying values that change (rates,
@@ -95,11 +103,28 @@ re-fetch.
 - When the corpus does not cover a question, say "the current help center does not cover this" instead of
   substituting general cross-border e-commerce experience for platform rules.
 
-## Adding a platform (Ozon, for example)
+## Ozon: domestic and cross-border never mix
 
-Add `ozon-sync.mjs` under `tools/` that emits the same `manifest.jsonl` and `articles/<category>/<slug>.md`
-structure, and register the `ozon-*` domain skills in `SKILL_MAP`; skills depend only on frontmatter fields, so the
-existing skills need no change.
+Ozon runs two seller systems with different rules, addresses and fulfilment options, so they are mirrored as two
+corpora that share no record: `ozon-local` follows `https://cishelp.ozon.com` (Russian knowledge base for sellers from
+CIS countries) and `ozon-crossborder` follows `https://global-help.ozon.com/zh/?region=CHN` (Seller Global,
+cross-border sellers, official Chinese). Each keeps its own article directory, its own manifest and its own
+`ozon-local` / `ozon-crossborder` skill; a CIS fulfilment rule must never be quoted as cross-border policy.
+
+Both sites are single-page apps behind an antibot gate that answers datacenter networks and headless browsers with an
+incident page, so the synchronizer drives a real Chrome profile: it loads the site once so the challenge passes, then
+requests `document-manager-api` directly and converts the ProseMirror JSON to Markdown. `--profile` points at a copy
+of your browser profile; `--cookie` loads an exported cookie header instead.
+
+```sh
+node seerfar-kb/tools/ozon-sync.mjs --store=all --profile=~/chrome-copy
+node seerfar-kb/tools/ozon-sync.mjs --store=ozon-local --limit=5 --dry-run --profile=~/chrome-copy
+node seerfar-kb/tools/ozon-sync.mjs --store=ozon-crossborder --only=/products/upload --profile=~/chrome-copy
+```
+
+`official_updated_at` comes from the API `updated` field, not from the page footer. Russian originals stay the source
+of truth: `glossary/ru-zh.json` maps terms for index titles and keyword recall only, and the skills require answers to
+carry the Russian term next to the Chinese one.
 
 ## Acceptance
 

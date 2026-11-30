@@ -16,19 +16,27 @@ Seerfar 运营助手使用的电商平台官方帮助文档镜像（当前为 Wi
 
 ```
 seerfar-kb/
+├── articles/
+│   ├── <top category>/<slug>.md
+│   ├── ozon-local/<slug>.md
+│   └── ozon-crossborder/<slug>.md
+├── glossary/ru-zh.json
 ├── manifest.jsonl
-├── articles/<top category>/<slug>.md
+├── manifest.ozon-local.jsonl
+├── manifest.ozon-crossborder.jsonl
 ├── skills/<domain skill>/SKILL.md
 ├── skills/<domain skill>/INDEX.md
 ├── tools/wb-sync.mjs
+├── tools/ozon-sync.mjs
 └── evals/questions.md
 ```
 
-- `manifest.jsonl`——每篇文章的元数据：url、子类、官方更新日、内容哈希；生成文件。
-- `articles/<一级分类>/<slug>.md`——正文镜像；生成文件，勿手改。
+- `manifest*.jsonl`——每篇文章的元数据：url、子类、官方更新日、内容哈希；生成文件，按平台一份，Ozon 两套互不共享记录。
+- `articles/...`——正文镜像；生成文件，勿手改。
+- `glossary/ru-zh.json`——俄中术语表，只用于索引标题与关键词召回。
 - `skills/<域技能>/SKILL.md`——手写：何时用、怎么查、引用规则。
 - `skills/<域技能>/INDEX.md`——生成：该域文章索引，含标题、子类与官方更新日。
-- `tools/wb-sync.mjs`——同步器：抓取、转 Markdown、写 manifest、重建索引。
+- `tools/wb-sync.mjs`、`tools/ozon-sync.mjs`——同步器：抓取、转 Markdown、写 manifest、重建索引。
 - `evals/questions.md`——高频运营问题回归集。
 
 正文开头是 frontmatter，`volatile: true` 表示文章包含会变动的数值（费率、佣金、罚则、结算周期）。
@@ -80,10 +88,25 @@ git diff --stat seerfar-kb/
 - 中文镜像可能滞后于俄文原文；问题涉及近 30 天新政策时，用 `web_fetch` 打开 `source_url` 复核。
 - 语料未覆盖的问题，明确说明“帮助中心当前版本未覆盖”，不用通用跨境经验代替平台规则。
 
-## 新增平台（例如 Ozon）
+## Ozon：本土与跨境严格分开
 
-在 `tools/` 下新增 `ozon-sync.mjs`，输出同样的 `manifest.jsonl` 与 `articles/<category>/<slug>.md` 结构，
-并在 `SKILL_MAP` 中登记 `ozon-*` 域技能；技能侧只依赖 frontmatter 字段，不需要改现有技能。
+Ozon 有本土与跨境两套卖家体系，规则、地址、履约方式都不同，因此镜像成两个互不共享记录的语料：
+`ozon-local` 对应 `https://cishelp.ozon.com`（俄文，独联体国家卖家知识库），`ozon-crossborder` 对应
+`https://global-help.ozon.com/zh/?region=CHN`（Seller Global，跨境卖家，官方中文）。两者各有独立文章目录、
+独立 manifest 与 `ozon-local` / `ozon-crossborder` 技能；独联体的履约规则不得当作跨境政策引用。
+
+两个站点都是单页应用，且对机房网络与 headless 浏览器返回风控页，因此同步器驱动真实 Chrome profile：
+先加载站点让挑战通过，再直接请求 `document-manager-api` 接口，把 ProseMirror JSON 转成 Markdown。
+`--profile` 指向浏览器 profile 副本，`--cookie` 可改为注入导出的 Cookie 头。
+
+```sh
+node seerfar-kb/tools/ozon-sync.mjs --store=all --profile=~/chrome-copy
+node seerfar-kb/tools/ozon-sync.mjs --store=ozon-local --limit=5 --dry-run --profile=~/chrome-copy
+node seerfar-kb/tools/ozon-sync.mjs --store=ozon-crossborder --only=/products/upload --profile=~/chrome-copy
+```
+
+`official_updated_at` 取自接口的 `updated` 字段，而非页面页脚。俄文原文是真源：`glossary/ru-zh.json` 只用于
+索引标题与关键词召回，技能要求回答时在中文旁附俄文原词。
 
 ## 验收
 

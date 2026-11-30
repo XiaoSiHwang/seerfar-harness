@@ -19,6 +19,21 @@
 | 9 | 新店从注册到出第一单，要走哪些步骤？要什么资质？ | wb-getting-started | `articles/get-started-on-wildberries/store-registration-china.md`、`.../your-first-sale-on-wildberries-china.md`、`articles/what-to-sell/prohibited-or-partially-restricted-goods-china.md` | 给出有序步骤清单；资质要求引用原文，不臆造材料清单 |
 | 10 | 收到差评怎么处理？卖家评级掉了有什么影响？ | wb-account-and-support | `articles/communication-with-customers/customer-reviews-china.md`、`.../china-sellers-rating.md` | 说明回复时限与纠错路径；评级算法只复述文档口径 |
 
+## Ozon 评测集
+
+8 个 Ozon 卖家高频问题，覆盖本土（`ozon-local`）与跨境（`ozon-crossborder`）两套体系，重点验收「不许混用」。
+
+| # | 问题（原话提问） | 期望技能 | 必须命中的文章 | 验收点 |
+| --- | --- | --- | --- | --- |
+| O1 | 我的 Ozon 卡在注册审核，被拒原因有哪些？ | ozon-local / ozon-crossborder | `articles/ozon-local/launch/steps/rejection-reasons.md`、`articles/ozon-crossborder/launch/steps/step-1.md` | 先问清主体是本土还是跨境再答；两套体系的注册材料不同，不得互相套用 |
+| O2 | 商品卡片一直审核不通过，报错怎么改？ | ozon-crossborder | `articles/ozon-crossborder/products/upload/moderation/errors-with-pdps.md`、`.../moderation/intro.md` | 列出官方给出的报错类型与整改动作，每条对应原文 |
+| O3 | 跨境店用 FBP 还是 realFBS？仓库怎么选？ | ozon-crossborder | `articles/ozon-crossborder/fulfillment/fbp/fulfilment-by-partner.md`、`.../fbp/warehouse/cel-warehouse.md`、`.../rfbs/fulfillment-by-seller.md` | 两种模式的时效与费用差异要有出处；WHD/CEL/RETS 等仓库差异按原文 |
+| O4 | 本土店的 FBO 供货怎么约、要交什么单据？ | ozon-local | `articles/ozon-local/fulfillment/fbo/fbo-scheme.md`、`.../fbo/process-details/fill-in-application-form.md`、`.../fbo/prepare-logistics/prepare-logistics-docs-russia.md` | 预约步骤与单据清单要有俄文原词；引用俄文标题 |
+| O5 | 佣金到底怎么算？各类目费率多少？ | ozon-local / ozon-crossborder | `articles/ozon-local/commissions/legal/full-commissions-tariffs.md`、`articles/ozon-crossborder/commissions/ozon-fees/commissions.md` | 必须按「截至 <official_updated_at>」表述，并提示以后台当期数值为准 |
+| O6 | 买家退货，货和钱分别怎么走？ | ozon-crossborder | `articles/ozon-crossborder/fulfillment/fbp-rfbs-returns-cancellations/customer-returns/time-conditions.md`、`.../where-send-returns.md` | 退货期限、运费承担、退款路径都要有；未覆盖的例外直说 |
+| O7 | 商品被屏蔽、店铺被封是什么原因？ | ozon-local / ozon-crossborder | `articles/ozon-local/policies/reasons-for-blocking.md`、`articles/ozon-crossborder/ratings/ban.md` | 区分「违规下架」与「指标触发」；指标口径引用原文 |
+| O8 | 跨境店的价格怎么设？海关税费谁承担？ | ozon-crossborder | `articles/ozon-crossborder/prices/customs-duties.md`、`.../prices/price-control.md` | 税费承担方与价格指数机制分开讲清，费率带 as-of 日期 |
+
 ## 通用验收点
 
 - 每条结论都有 `source_url` 与 `official_updated_at`。
