@@ -26,11 +26,11 @@ declare module '@deepseek-ai/dsh-client-ui-slots/client' {
 /** Cordis services required by the marketplace panel. */
 export const inject = ['slots', 'locale', 'remote', 'remote.skills', 'uiWorkspace']
 
-async function openSkill(ctx: Context, skill: MarketSkill): Promise<MarketOpenResult> {
+async function openSkill(ctx: Context, skill: MarketSkill, question?: string): Promise<MarketOpenResult> {
   let refusal: 'unavailable' | 'shadowed' | undefined
   try {
     const opened = await ctx.uiWorkspace.startFreshSession({
-      prompt: `/${skill.id} `,
+      prompt: `/${skill.id} ${question ?? ''}`,
       canOpen: async (sessionId, signal) => {
         const result = await ctx.remote.skills.list({ sessionId }, signal)
         if (!result.ok) throw result.error
@@ -56,7 +56,7 @@ export function apply(ctx: Context): void {
   ctx.effect(() => ctx.locale.register(NS, { en, zh }), 'skill-market: dictionaries')
   ctx.effect(() => ctx.slots.inject('main', () => ctx.slots.register({
     name: 'main', key: PANEL_ID, locale: NS,
-    inject: (): SkillMarketInjected => ({ onUseSkill: skill => openSkill(ctx, skill) }),
+    inject: (): SkillMarketInjected => ({ onUseSkill: (skill, question) => openSkill(ctx, skill, question) }),
   }, SkillMarketPage)), 'skill-market: page')
   ctx.effect(() => ctx.slots.inject('sidebar.panellist', () => ctx.slots.register({
     name: 'sidebar.panellist', id: PANEL_ID, order: 8, locale: NS, label: () => t('title'),

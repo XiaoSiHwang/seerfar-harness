@@ -40,12 +40,13 @@ it('registers its panel and checks the effective skill before opening a draft', 
   const face = panel?.inject?.() as (Record<string, unknown> & SkillMarketInjected) | undefined
   if (face === undefined) throw new Error('Marketplace page action is missing')
   const { onUseSkill } = face
+  const question = 'Ozon 本土店在选择 FBO 或 FBS 时，要核对哪些条件？'
 
   for (const provider of ['seerfar-built-in', 'seerfar-kb', 'workspace']) {
     list.mockResolvedValueOnce({ ok: true, value: { skills: [{
       name: marketSkill.id, provider, description: 'Local seller instructions', modelInvocable: true,
     }] } })
-    expect(await onUseSkill(marketSkill)).toBe(provider === 'workspace' ? 'shadowed' : 'opened')
+    expect(await onUseSkill(marketSkill, question)).toBe(provider === 'workspace' ? 'shadowed' : 'opened')
   }
   list.mockResolvedValueOnce({ ok: true, value: { skills: [] } })
   expect(await onUseSkill(marketSkill)).toBe('unavailable')
@@ -56,5 +57,8 @@ it('registers its panel and checks the effective skill before opening a draft', 
   onTestFinished(() => { log.mockRestore() })
   expect(await onUseSkill(marketSkill)).toBe('failed')
   expect(list).toHaveBeenCalledWith({ sessionId }, signal)
-  expect(startFreshSession.mock.calls.map(([options]) => options.prompt)).toEqual(Array.from({ length: 6 }, () => '/ozon-local '))
+  expect(startFreshSession.mock.calls.map(([options]) => options.prompt)).toEqual([
+    ...Array.from({ length: 3 }, () => `/ozon-local ${question}`),
+    ...Array.from({ length: 3 }, () => '/ozon-local '),
+  ])
 })

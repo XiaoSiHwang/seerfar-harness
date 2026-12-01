@@ -9,7 +9,7 @@ English | [中文](README.zh.md)
 
 ## Summary
 
-Open **Skill marketplace** in the Seerfar sidebar to find Ozon and Wildberries skills. Filter by platform or search by title or use case. Open a card for an example question, or select **Use** to prefill an editable skill invocation in a new conversation.
+Open **Skill marketplace** in the Seerfar sidebar to find Ozon and Wildberries skills. Filter by platform or search by title or use case. Open a skill’s details and select a question under **Try it** to fill an editable draft in a new conversation. Select **Use** to write your own question for that skill.
 
 ## Table of Contents
 
@@ -27,7 +27,7 @@ Open **Skill marketplace** in the Seerfar sidebar to find Ozon and Wildberries s
 <a id="understand-the-implementation"></a>
 ## Understand the implementation
 
-The browser registers the sidebar entry and main panel. It uses the new Session’s skill catalog to verify the selected skill resolves to a Seerfar provider. A missing or conflicting skill leaves the user on the market with an error. A match opens a new composer with the slash invocation ready for editing and sending.
+The marketplace checks the new Session’s skill catalog to confirm the selected skill resolves to a Seerfar provider. If the skill is unavailable or a workspace skill takes precedence, the marketplace keeps the current view open and shows the reason. The new conversation’s draft starts with the slash invocation and includes the selected question when the user picks an example. The skill loads when the user sends the draft.
 
 <a id="model-experience"></a>
 ## Model Experience

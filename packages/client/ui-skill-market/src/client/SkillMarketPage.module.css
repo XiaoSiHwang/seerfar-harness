@@ -74,7 +74,7 @@
   min-width: 0;
   min-height: 156px;
   padding: 16px;
-  border: 1px solid var(--dsw-alias-border-l2);
+  border: 0.5px solid var(--dsw-alias-border-l2);
   border-radius: var(--dsw-radius-lg);
   background: var(--dsw-alias-bg-module-platform);
 }
@@ -97,7 +97,7 @@
 }
 
 .cardDetails:focus-visible {
-  outline: 2px solid var(--dsw-alias-brand-primary-new-colorprimary-new-color);
+  outline: var(--dsw-focus-ring-width) solid var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary));
   outline-offset: 4px;
 }
 
@@ -122,7 +122,7 @@
   font-weight: 500;
 }
 
-.cardDescription, .empty, .feedback, .example {
+.cardDescription, .empty, .feedback {
   margin: 0;
   color: var(--dsw-alias-label-secondary);
   font-size: 13px;
@@ -141,13 +141,46 @@
   color: var(--dsw-alias-label-primary);
 }
 
+.details {
+  max-height: 100%;
+}
+
+.detailsContent {
+  --dsh-scrollbar-thumb: var(--dsw-alias-scrollbar-bg-l2);
+  --dsh-scrollbar-thumb-hover: var(--dsw-alias-scrollbar-hover-l2);
+  --dsh-scrollbar-track-margin: 4px;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
 .exampleTitle {
-  margin: 12px 0 4px;
+  margin: 12px 0 8px;
   font-size: 13px;
   line-height: 20px;
   font-weight: 500;
 }
 
-.example + .feedback {
+.examples {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+button.exampleButton {
+  justify-content: flex-start;
+  width: 100%;
+  height: auto;
+  min-height: 36px;
+  padding: 7px 12px;
+  font-size: 13px;
+  line-height: 20px;
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+
+.examples + .feedback {
   margin: 12px 0 0;
 }

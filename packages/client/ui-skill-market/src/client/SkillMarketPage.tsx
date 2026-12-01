@@ -4,14 +4,14 @@ import {
   Button, IconSearchOutlineRegular, IconSparkleRegular, Input, Modal,
 } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { InjectFace, PropsLocale, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots/client'
-import { CATEGORIES, SKILLS, type Category, type MarketSkill } from './catalog.ts'
+import { CATEGORIES, EXAMPLE_NUMBERS, SKILLS, type Category, type MarketSkill } from './catalog.ts'
 import type { MarketOpenResult } from './index.ts'
 import css from './SkillMarketPage.module.css'
 
 /** Actions the marketplace can take on a skill in its catalog. */
 export interface SkillMarketInjected {
-  /** Open a new, unsent conversation for the selected skill. */
-  readonly onUseSkill: (skill: MarketSkill) => Promise<MarketOpenResult>
+  /** Open a new conversation with a skill invocation and an optional example question in its draft. */
+  readonly onUseSkill: (skill: MarketSkill, question?: string) => Promise<MarketOpenResult>
 }
 
 /** Framework inputs for the main marketplace panel. */
@@ -64,10 +64,10 @@ export function SkillMarketPage({ t, onUseSkill }: SkillMarketPageProps) {
     && [skill.id, t(skill.platform), t(`${skill.id}.title`), t(`${skill.id}.description`)]
       .some(value => value.toLowerCase().includes(query)))
 
-  const useSkill = async (skill: MarketSkill): Promise<void> => {
+  const useSkill = async (skill: MarketSkill, question?: string): Promise<void> => {
     setFailure(undefined)
     setPending(true)
-    const result = await onUseSkill(skill)
+    const result = await onUseSkill(skill, question)
     if (result !== 'opened' && result !== 'superseded') setFailure(result)
     setPending(false)
   }
@@ -96,10 +96,17 @@ export function SkillMarketPage({ t, onUseSkill }: SkillMarketPageProps) {
             onDetails={() => { setFailure(undefined); setSelected(skill) }} onUse={() => { void useSkill(skill) }} />)}</ul>}
         {selected !== undefined && <Modal open title={t(`${selected.id}.title`)} closeLabel={t('close')}
           description={t(`${selected.id}.description`)} onClose={() => { setSelected(undefined) }}
+          className={css.details ?? ''} contentClassName={css.detailsContent ?? ''}
           footer={<Button variant="primary" disabled={pending} onClick={() => { void useSkill(selected) }}>{t('use')}</Button>}>
           <p className={css.platform}>{t(selected.platform)}</p>
-          <h2 className={css.exampleTitle}>{t('example')}</h2>
-          <p className={css.example}>{t(`${selected.id}.example`)}</p>
+          <h3 className={css.exampleTitle}>{t('examples')}</h3>
+          <ul className={css.examples}>
+            {EXAMPLE_NUMBERS.map((number) => {
+              const question = t(`${selected.id}.example.${number}`)
+              return <li key={number}><Button variant="outline" className={css.exampleButton} disabled={pending}
+                onClick={() => { void useSkill(selected, question) }}>{question}</Button></li>
+            })}
+          </ul>
           {feedback}
         </Modal>}
       </div>

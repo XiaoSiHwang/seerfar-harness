@@ -11,6 +11,8 @@ const overlay = fileURLToPath(new URL('../../../packages/bundle/seerfar-app/cord
 const replay = fileURLToPath(new URL('../../../snapshots/session/text-turn/session.jsonl', import.meta.url))
 const pricing = 'Pricing and promotion'
 const skillId = 'wb-promotion-and-pricing'
+const question = 'What price and discount conditions should I check before signing up for a Wildberries promotion?'
+const exampleDraft = `/${skillId} ${question}`
 
 async function openMarket(scaffold: WebScaffold): Promise<Page> {
   onTestFinished(() => scaffold.close())
@@ -60,11 +62,25 @@ it('browses locally and sends the built-in skill from a fresh conversation', asy
   await search.fill('promo codes')
   await market.getByRole('button', { name: `View details for ${pricing}` }).click()
   const details = page.getByRole('dialog', { name: pricing })
-  await details.getByText('Example question', { exact: true }).waitFor()
+  await details.getByRole('heading', { name: 'Try it', exact: true }).waitFor()
+  const example = details.getByRole('button', { name: question, exact: true })
+  await expect.poll(() => example.evaluate((element) => {
+    const text = document.createRange()
+    text.selectNodeContents(element)
+    return text.getClientRects().length
+  })).toBeGreaterThan(1)
+  await page.setViewportSize({ width: 390, height: 300 })
+  await page.keyboard.press('Tab')
+  await page.keyboard.press('Tab')
+  await expect.poll(() => example.evaluate(element => element === document.activeElement)).toBe(true)
+  await example.click({ trial: true })
   await page.setViewportSize({ width: 1680, height: 1000 })
-  await details.getByRole('button', { name: 'Use', exact: true }).click()
+  await expect.poll(() => example.evaluate(element => element === document.activeElement)).toBe(true)
+  await page.keyboard.press('Enter')
 
-  await expect.poll(() => composer.innerText()).toContain(`/${skillId}`)
+  await expect.poll(() => composer.innerText()).toBe(exampleDraft)
+  const userMessages = page.locator('[data-chat-flow-kind="user"]')
+  expect(await userMessages.count()).toBe(0)
   await expect.poll(() => composer.evaluate(element => element === document.activeElement)).toBe(true)
   const newKey = await selected.getAttribute('data-row-key')
   expect(newKey).not.toBe(oldKey)
@@ -72,12 +88,14 @@ it('browses locally and sends the built-in skill from a fresh conversation', asy
   await expect.poll(() => composer.innerText()).toBe('Keep this draft')
   await page.getByText('market-draft.txt', { exact: true }).waitFor()
   await page.locator(`[data-row-key="${newKey}"]`).click()
-  await expect.poll(() => composer.innerText()).toContain(`/${skillId}`)
+  await expect.poll(() => composer.innerText()).toBe(exampleDraft)
 
   await composer.press('End')
-  await composer.pressSequentially('What should I check before a promotion?')
-  await expect.poll(() => composer.innerText()).toContain('What should I check before a promotion?')
+  await composer.pressSequentially(' Please include a checklist.')
+  const editedDraft = `${exampleDraft} Please include a checklist.`
+  await expect.poll(() => composer.innerText()).toBe(editedDraft)
   const [id] = await Promise.all([scaffold.whenTurnSettled(), composer.press('Enter')])
+  await expect.poll(() => userMessages.first().textContent()).toContain(`${question} Please include a checklist.`)
   const messages = scaffold.ctx.agents.get(id)?.session.snapshotEvents().filter(event => event.type === 'user/message')
   expect(messages?.map(event => event.data.source)).toContainEqual({
     kind: 'skill-invocation', name: skillId, form: 'instructions',
@@ -93,7 +111,9 @@ it('reports a same-name workspace skill without opening it', async () => {
   await connectFreshWorkspace(page, scaffold.workspaceCwd)
   await page.getByRole('button', { name: 'Skill marketplace', exact: true }).click()
   const market = page.getByRole('region', { name: 'Skill marketplace' })
-  await market.getByRole('button', { name: `Use ${pricing}`, exact: true }).click()
-  await expect.poll(() => market.getByRole('alert').innerText()).toContain('A workspace skill uses the same name')
-  expect(await market.isVisible()).toBe(true)
+  await market.getByRole('button', { name: `View details for ${pricing}` }).click()
+  const details = page.getByRole('dialog', { name: pricing })
+  await details.getByRole('button', { name: question, exact: true }).click()
+  await expect.poll(() => details.getByRole('alert').innerText()).toContain('A workspace skill uses the same name')
+  expect(await details.isVisible()).toBe(true)
 })

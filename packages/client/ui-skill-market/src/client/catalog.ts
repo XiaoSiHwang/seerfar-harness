@@ -14,6 +14,9 @@ export const SKILLS = [
 /** Entry accepted by the market's new-conversation action. */
 export type MarketSkill = typeof SKILLS[number]
 
+/** Example positions shown for each shipped skill. */
+export const EXAMPLE_NUMBERS = [1, 2] as const
+
 /** Platform filters in display order. */
 export const CATEGORIES = ['all', 'ozon', 'wildberries'] as const
 
