@@ -218,6 +218,7 @@ describe('mcp-manager', () => {
     expect(manager.list()).toEqual([{
       name: 'base',
       configured: true,
+      source: { kind: 'settings' },
       status: { state: 'connected', toolCount: 1, connectedAt: anyNumber },
     }])
   })
@@ -1148,7 +1149,7 @@ describe('mcp-manager', () => {
     let views: unknown
     await vi.waitFor(async () => {
       views = (await stream.next()).value
-      expect(views).toEqual([{ name: 'srv', configured: true, status: expect.objectContaining({ state: 'connected' }) as McpManagedServerStatus }])
+      expect(views).toEqual([{ name: 'srv', configured: true, source: { kind: 'settings', entryId: 'mcp' }, status: expect.objectContaining({ state: 'connected' }) as McpManagedServerStatus }])
     })
     subscriber.abort()
     await expect(stream.next()).resolves.toEqual({ done: true, value: undefined })

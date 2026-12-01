@@ -32,13 +32,13 @@ import type { Config as McpClientConfig, McpOAuthAttemptId, McpOAuthAttemptView 
 import { deepEqualJson } from '@deepseek-ai/dsh-util-values'
 import { ServerEntrySchema } from './entry.ts'
 import type { McpManagedServerEntry, McpServerRegistration } from './entry.ts'
-import type { McpManagedServerStatus, McpManagedServerView } from './types.ts'
+import type { McpManagedServerSource, McpManagedServerStatus, McpManagedServerView } from './types.ts'
 // Side-effect type imports: declare the tool service and Loader's volatile events.
 import type {} from '@deepseek-ai/dsh-tools'
 import type {} from '@deepseek-ai/cordis-plugin-loader'
 
 export type { McpManagedServerEntry, McpServerRegistration } from './entry.ts'
-export type { McpManagedServerStatus, McpManagedServerView } from './types.ts'
+export type { McpManagedServerSource, McpManagedServerStatus, McpManagedServerView } from './types.ts'
 
 /** Manager configuration with live server entries. */
 export interface Config {
@@ -95,7 +95,7 @@ export default class McpServerManager extends TypertRemoteService {
   private readonly instances = new Map<string, ManagedRecord>()
   private readonly statuses = new Map<string, McpManagedServerStatus>()
   /** Plugin-contributed entries, each owned by its registering plugin's effect. */
-  private readonly registrations = new Map<string, ResolvedEntry>()
+  private readonly registrations = new Map<string, { entry: ResolvedEntry; source: McpManagedServerSource }>()
   /** Wake callbacks of active `watch` streams. */
   private readonly watchers = new Set<() => void>()
   /** Aborted at service dispose so `watch` streams end. */
@@ -137,7 +137,7 @@ export default class McpServerManager extends TypertRemoteService {
       const servers = McpServerManager.Config(raw as ConfigInput).servers.get()
       const taken = Object.keys(servers).find(name => registrations.has(name))
       if (taken !== undefined) throw new Error(`servers.${taken}: a plugin already registers this server name — rename the entry key`)
-      this.validateEntries({ ...servers, ...Object.fromEntries(registrations) })
+      this.validateEntries({ ...servers, ...this.registeredEntries() })
       return raw
     })
     this.ctx.on('internal/plugin', (fiber) => {
@@ -162,12 +162,16 @@ export default class McpServerManager extends TypertRemoteService {
    */
   list(): McpManagedServerView[] {
     const entries = this.entries()
+    const entryId = this.ownerContext.fiber.entry?.options.id
     return [...new Set([...Object.keys(entries), ...this.instances.keys()])].map((name) => {
       const authorization = this.instances.get(name)?.oauth?.current()
+      const source: McpManagedServerSource | undefined = this.registrations.get(name)?.source
+        ?? (Object.hasOwn(entries, name) ? { kind: 'settings', ...entryId === undefined ? {} : { entryId } } : undefined)
       return {
         name,
         configured: Object.hasOwn(entries, name),
         status: this.currentStatus(name, entries),
+        ...source === undefined ? {} : { source },
         ...authorization === undefined ? {} : { authorization },
       }
     })
@@ -184,13 +188,15 @@ export default class McpServerManager extends TypertRemoteService {
    */
   register(name: string, entry: McpServerRegistration): () => void {
     const resolved = ServerEntrySchema({ ...entry, enabled: true })
+    const owner = this.ctx.fiber.entry?.options
+    const source: McpManagedServerSource = { kind: 'registration', ...owner === undefined ? {} : { entryId: owner.id, plugin: owner.name } }
     const dispose = this.ctx.effect(() => {
       if (this.stopped) throw new Error('mcp-manager: the manager is disposed')
       if (Object.hasOwn(this.config.servers.get(), name) || this.registrations.has(name)) {
         throw new Error(`mcp-manager: server "${name}" is already configured or registered`)
       }
       this.validateEntries({ ...this.entries(), [name]: resolved })
-      this.registrations.set(name, resolved)
+      this.registrations.set(name, { entry: resolved, source })
       void this.entriesChanged(`registration of "${name}"`)
       return () => {
         this.registrations.delete(name)
@@ -400,7 +406,11 @@ export default class McpServerManager extends TypertRemoteService {
 
   /** Configured entries in document order, followed by registered entries. */
   private entries(): Readonly<Record<string, ResolvedEntry>> {
-    return { ...this.config.servers.get(), ...Object.fromEntries(this.registrations) }
+    return { ...this.config.servers.get(), ...this.registeredEntries() }
+  }
+
+  private registeredEntries(): Record<string, ResolvedEntry> {
+    return Object.fromEntries(Array.from(this.registrations, ([name, { entry }]) => [name, entry]))
   }
 
   /** Retire records whose entry changed or disappeared, then queue reconciliation. */

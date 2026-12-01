@@ -28,9 +28,16 @@ export interface McpManagedServerView {
   name: string
   /** Whether a configured or registered entry still exists; false for retained cleanup failures after removal. */
   configured: boolean
+  /** Where the entry was declared, absent for a removed server with retained cleanup state. */
+  source?: McpManagedServerSource
   /** Current runtime status. */
   status: McpManagedServerStatus
 }
+
+/** Configuration ownership of a live or disabled MCP entry. */
+export type McpManagedServerSource =
+  | { kind: 'settings'; entryId?: string }
+  | { kind: 'registration'; entryId?: string; plugin?: string }
 
 declare module '@deepseek-ai/cordis' {
   interface Events {

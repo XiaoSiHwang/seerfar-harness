@@ -1,0 +1,16 @@
+# Bilingual-pair consistency record for guide.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write docs/upgrade-guide/v0.2.3-alpha.3/connectors-web-app/guide.md
+/:
+  en: a8e67591745043dc
+  zh: fdce40cb45f8df1e
+/connectors-enables-a-row-declared-by-the-web-app:
+  en: 0199f80e0f18a609
+  zh: 23b0b7fa1fb26a48
+/connectors-enables-a-row-declared-by-the-web-app/change:
+  en: 89d06afacb9877e4
+  zh: c4ba8fbe7c562bcf
+/connectors-enables-a-row-declared-by-the-web-app/migration:
+  en: dcb6a792e274b147
+  zh: 289f4f37965e0cb4

@@ -174,7 +174,12 @@ function ConnectorAccountStatus({ useConnectorAccounts, account, resolveText }: 
  * @returns the account's section or its status line, or null before the Host lists the account.
  */
 export function ConnectorAccountFactory(props: FaceProps & ConnectorAccountFactoryInput): ReactNode {
-  return props.presentation === 'status' ? <ConnectorAccountStatus {...props} /> : <ConnectorAccountSectionEntry {...props} />
+  const { account, packageName, presentation, useConnectorAccounts } = props
+  const entry = useConnectorAccounts(state => packageName === undefined ? state.accounts.get(account) : accountOf(state, packageName))
+  if (entry === undefined) return null
+  return presentation === 'status'
+    ? <ConnectorAccountStatus {...props} account={entry.key} />
+    : <ConnectorAccountSectionEntry {...props} account={entry.key} />
 }
 
 function accountOf(state: ConnectorAccountsState, packageName: string): ConnectorAccountEntry | undefined {

@@ -18,6 +18,13 @@ import { de, en, es, fr, ja, NS, pt, ru, zh } from './locales.ts'
 import { BrowserAccounts } from './state.ts'
 import type { ConnectorAccountFace } from './types.ts'
 
+declare module '@deepseek-ai/cordis' {
+  interface Context {
+    /** Client snapshot of connector accounts for other account surfaces. */
+    connectorAccountState: ConnectorAccountFace['hooks']['connectorAccounts']
+  }
+}
+
 export type { ConnectorAccountKey } from './locales.ts'
 export type {
   ConnectorAccountFace, ConnectorAccountFactoryInput, ConnectorAccountNotice, ConnectorAccountsState, ConnectorBundleAccountFace,
@@ -49,6 +56,7 @@ export function apply(ctx: Context): void {
   const remote = ctx.remote.connectorAccounts
   const browser = new BrowserAccounts(ctx, remote)
   ctx.effect(() => async () => { await browser.dispose() }, 'connector-account: stream')
+  ctx.provide('connectorAccountState', browser.state)
   const face: ConnectorAccountFace = {
     hooks: { connectorAccounts: browser.state },
     start: (key, operation) => remote.start(key, operation),

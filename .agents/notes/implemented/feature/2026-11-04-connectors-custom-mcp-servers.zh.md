@@ -10,11 +10,11 @@ Status: implemented
 
 ## 决策
 
-[“连接器”标签](../../../../packages/experimental/client-ui-connectors/README.zh.md)列出 profile 组合中的 MCP 服务器行，并通过它的 Host 服务提供的 `connectors` Remote 修改它们。在标签中添加的服务器是 profile 补丁中的一行，和手工编辑写出的声明相同，所以标签没有自己的存储。该服务把每次保存、删除和开关作为一次操作执行，遇到第一个被拒绝的步骤即停止。它用[配置编辑器](../../../../packages/boot/config-editor/README.zh.md)的 `insert()`、`editRow()` 和 `remove()` 写入行，用[插件管理器](../../../../packages/boot/plugin-manager/README.zh.md)的 `setPluginEnabled` 开关行，profile 锁、更高组合层的优先级和对运行中组合的协调因此原样生效。
+[“连接器”标签](../../../../packages/client/ui-connectors/README.zh.md)打开 MCP 服务器管理弹窗，其中列出 profile 组合中的服务器行，并通过它的 Host 服务提供的 `connectors` Remote 修改它们。在标签中添加的服务器是 profile 补丁中的一行，和手工编辑写出的声明相同，所以标签没有自己的存储。该服务把每次保存、删除和开关作为一次操作执行，遇到第一个被拒绝的步骤即停止。它用[配置编辑器](../../../../packages/boot/config-editor/README.zh.md)的 `insert()`、`editRow()` 和 `remove()` 写入行，用[插件管理器](../../../../packages/boot/plugin-manager/README.zh.md)的 `setPluginEnabled` 开关行，profile 锁、更高组合层的优先级和对运行中组合的协调因此原样生效。
 
 保存已开启的服务器之后，它的行必须在运行。行用保存的配置无法启动时，编辑器恢复 profile 补丁，保存报告这一行的失败原因，所以管理器在注册时拒绝的内容都会反映到表单上。关闭的服务器用行插件的 `Config` 校验，写入但不启动；只有管理器才会拒绝的内容，要到开启服务器时才显示。
 
-列表从组合中读取，因为管理器的 `list()` 只包含已注册的服务器：它不含关闭的行和未能启动的行，却包含每个连接器的服务器，而连接器的服务器没有行。列表中的每一行带有它是关闭、在运行还是未能启动，以及未能启动的原因。Host 服务以流的形式提供列表和它的 revision（各行的摘要）：订阅时发送一次，此后在每次 `app-boot/config-reload`、每次 `plugin-manager/changed` 和它自己的每次修改之后再次发送。每次修改带上它所依据的 revision，过期的 revision 会被拒绝。
+列表从组合中读取，因为管理器的 `list()` 只包含已注册的服务器：它不含关闭的行和未能启动的行，却包含每个连接器的服务器，而连接器的服务器没有行。流中包含两部分：从组合读取的可编辑行，以及管理器的清单；清单补充每个由插件注册的服务器及其归属、状态和工具数，所以管理器正在运行的行无需另行订阅就能显示实时状态。每个可编辑行带有它是关闭、在运行还是未能启动，以及未能启动的原因。Host 服务以流的形式提供列表和它的 revision（各行的摘要）：订阅时发送一次，此后在每次 `app-boot/config-reload`、每次 `plugin-manager/changed` 和它自己的每次修改之后再次发送。每次修改带上它所依据的 revision，过期的 revision 会被拒绝。
 
 Bearer 令牌以及标为密钥的请求头或环境变量行保存在凭据服务中，引用名为 `MCP_<名称>_<字段>`，行里只保存 `${credential:REF}` 模板。删除服务器会删除它的 OAuth 授权和它拥有的密钥；保存编辑时先写入行，再保存表单中输入的密钥，并删除这一行不再引用的密钥；两者都不会删除其他行仍在引用的密钥，无论那一行是开启还是关闭。已开启的服务器由管理器退出登录。关闭或未能启动的服务器不在管理器中，服务从凭据服务中删除它的 `oauth.credentialKey` 所指的记录，除非另一行指向同一条记录，或者管理器中某个服务器的名称构成了这条记录的键：连接器的服务器把授权保存在 `mcp-client/<名称>` 下。测试连接和账号区块需要管理器中的服务器，所以只在服务器开启期间出现。
 

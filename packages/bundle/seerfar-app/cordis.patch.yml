@@ -39,6 +39,9 @@
 
 # ── host rows ───────────────────────────────────────────────────────────────
 
+- id: client-ui-connectors
+  disabled: false
+
 - insert:
     - id: seerfar
       name: '@deepseek-ai/dsh-seerfar-open-api'

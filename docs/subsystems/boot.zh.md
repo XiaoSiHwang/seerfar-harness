@@ -312,7 +312,7 @@ Streams and changes the MCP server rows of the profile's composition for the Con
 @Remote setServerEnabled(id: string, enabled: boolean, revision: string): Promise<void>
 ```
 
-Source: [`packages/experimental/client-ui-connectors/src/index.ts`](../../packages/experimental/client-ui-connectors/src/index.ts)
+Source: [`packages/client/ui-connectors/src/index.ts`](../../packages/client/ui-connectors/src/index.ts)
 
 <a id="ctxheadlessstartup--headlessstartupvalues"></a>
 

@@ -87,8 +87,8 @@ export const CLIENT_SLOT_API: readonly ClientSlotEntry[] = [
     key: 'connectors.actions',
     kind: 'list',
     scope: 'root',
-    summary: 'The Connectors tab\'s actions at the end of its first heading\'s row, shown while the tab shows its lists; this plugin registers the button that opens a new custom MCP server\'s form there once the manager\'s Remote exists.',
-    doc: 'The Connectors tab\'s actions at the end of its first heading\'s row, shown while the tab shows its lists; this\nplugin registers the button that opens a new custom MCP server\'s form there once the manager\'s Remote exists.\nThe tab passes the change of its view.',
+    summary: 'The Connectors toolbar actions, including the button that opens MCP management.',
+    doc: 'The Connectors toolbar actions, including the button that opens MCP management.',
     registerOptions: [
       {
         name: 'id',
@@ -110,7 +110,7 @@ export const CLIENT_SLOT_API: readonly ClientSlotEntry[] = [
       },
     ],
     ownerProps: [
-      '/** What the Connectors tab passes to each of its actions: the change of the view it shows. */\nexport interface ConnectorsActionOwnerProps {\n  readonly setView: (view: CustomServersView) => void\n}',
+      '/** What the Connectors tab passes to the MCP management action. */\nexport interface ConnectorsActionOwnerProps {\n  readonly setView: (view: CustomServersView) => void\n}',
     ],
     ownerPropsReferences: [
       'CustomServersView',
@@ -141,17 +141,17 @@ export const CLIENT_SLOT_API: readonly ClientSlotEntry[] = [
     ],
     replaceRisk: 'none',
     example: 'return {\n  inject: [\'slots\'],\n  apply(ctx) {\n    ctx.slots.inject(\'connectors.actions\', () => ctx.slots.register(\n      { name: \'connectors.actions\', id: \'my-entry\', order: 100, label: \'My entry\' },\n      () => React.createElement(\'div\', null, \'hello\'),\n    ))\n  },\n}',
-    source: 'packages/experimental/client-ui-connectors/src/client/index.ts:26',
+    source: 'packages/client/ui-connectors/src/client/index.ts:20',
   },
   {
     key: 'connectors.custom',
     kind: 'single',
     scope: 'root',
-    summary: 'The Connectors tab\'s section below the official connectors; this plugin registers the custom MCP servers section there once the manager\'s Remote exists.',
-    doc: 'The Connectors tab\'s section below the official connectors; this plugin registers the custom MCP servers\nsection there once the manager\'s Remote exists. The tab passes the section\'s view and shows only the section,\nunder the Plugins page\'s crumb, while the view is a server\'s page; without an entry the tab shows only the\nofficial connectors.',
+    summary: 'The MCP management dialog and its forms, rendered when the tab opens it and the MCP Remote is available.',
+    doc: 'The MCP management dialog and its forms, rendered when the tab opens it and the MCP Remote is available.',
     registerOptions: [],
     ownerProps: [
-      '/** What the Connectors tab passes: the view it shows, and the change the section asks for. */\nexport interface CustomServersOwnerProps {\n  readonly view: CustomServersView\n  readonly setView: (view: CustomServersView) => void\n}',
+      '/** Controls provided by the catalog that owns the dialog. */\nexport interface CustomServersOwnerProps {\n  readonly view: CustomServersView\n  readonly setView: (view: CustomServersView) => void\n  readonly close: () => void\n  readonly openPackage: (packageName: string) => void\n}',
     ],
     ownerPropsReferences: [
       'CustomServersView',
@@ -182,7 +182,7 @@ export const CLIENT_SLOT_API: readonly ClientSlotEntry[] = [
     ],
     replaceRisk: 'shadows-shipped-ui',
     example: 'return {\n  inject: [\'slots\'],\n  apply(ctx) {\n    ctx.slots.inject(\'connectors.custom\', () => ctx.slots.register(\n      { name: \'connectors.custom\' },\n      () => React.createElement(\'div\', null, \'hello\'),\n    ))\n  },\n}',
-    source: 'packages/experimental/client-ui-connectors/src/client/index.ts:33',
+    source: 'packages/client/ui-connectors/src/client/index.ts:22',
   },
   {
     key: 'contextMenu.content',
@@ -4357,8 +4357,8 @@ export const CLIENT_SLOT_API: readonly ClientSlotEntry[] = [
     slotInject: '',
     declaredBy: 'an entry in \'main\' (client-ui-plugin-manager), so it exists while that entry is mounted',
     occupants: [
-      'client-ui-plugin-market DiscoverSection id \'discover\'',
       'client-ui-connectors ConnectorsTab',
+      'client-ui-plugin-market DiscoverSection id \'discover\'',
     ],
     replaceRisk: 'none',
     example: 'return {\n  inject: [\'slots\'],\n  apply(ctx) {\n    ctx.slots.inject(\'plugins.tab\', () => ctx.slots.register(\n      { name: \'plugins.tab\', id: \'my-entry\', order: 100, label: \'My entry\' },\n      () => React.createElement(\'div\', null, \'hello\'),\n    ))\n  },\n}',

@@ -66,7 +66,7 @@ The registrant imports the registry's types with `import type` from the package 
 | Activation prompt | Open while the phase is `disconnected` after the bundle is switched on; Connect opens the bundle page and starts the display's `connect` operation, if it names one, and is disabled while the Host stream is down. It waits while the account is checking or connecting and dismisses itself once the account is connected or unavailable |
 | Notice | The latest outcome in this browser, outside the Plugins panel's lifetime: the operation's success text, or the shared failure copy with a warning icon |
 
-An account without a package, or a surface outside the bundle page, renders the `connector.account` Factory with `{ account, presentation }`: `section` shows the account's whole section, and `status` only its state dot and status line, as in a list row. It renders nothing until the Host lists the account. The [Connectors tab](../../experimental/client-ui-connectors/README.md) uses it for MCP server rows that use OAuth.
+A surface outside the bundle page renders `connector.account` with an `account` key or a `packageName` and a `presentation`. Use `section` for the full account controls or `status` for the state line. The factory renders after the Host lists the account. Client plugins can subscribe to `ctx.connectorAccountState` to read the same snapshot. [Connectors tab](../ui-connectors/README.md)
 
 ### Following operations
 
