@@ -57,6 +57,10 @@
       name: '@deepseek-ai/dsh-client-ui-settings-seerfar'
     - id: skill-seerfar-built-in
       name: '@deepseek-ai/dsh-seerfar-app'
+    - id: seerfar-listing-expert
+      name: '@deepseek-ai/dsh-seerfar-listing-expert'
+    - id: tool-listing-expert
+      name: '@deepseek-ai/dsh-tool-listing-expert'
     - id: ui-skill-market
       name: '@deepseek-ai/dsh-client-ui-skill-market'
 

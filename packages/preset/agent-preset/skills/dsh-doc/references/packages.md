@@ -440,7 +440,9 @@ Every package below exports a Cordis plugin that a bundle patch can name in a Lo
 
 | Package | Config | Description |
 |---|---|---|
+| `@deepseek-ai/dsh-seerfar-listing-expert` | no | Session-owned Wildberries listing drafts and Seerfar selection handoffs |
 | `@deepseek-ai/dsh-seerfar-open-api` | yes | Seerfar Open API provider for ctx.seerfar: Ozon and Wildberries marketplace queries over HTTP with credential and credit accounting |
+| `@deepseek-ai/dsh-tool-listing-expert` | no | Read and update the Wildberries listing draft of a Seerfar expert Session |
 | `@deepseek-ai/dsh-tool-product-selection` | yes | Shortlist Ozon and Wildberries products within a Seerfar query budget and calculate sourcing price ceilings |
 | `@deepseek-ai/dsh-tool-seerfar` | no | Model tools that read Seerfar marketplace estimates for Ozon and Wildberries |
 

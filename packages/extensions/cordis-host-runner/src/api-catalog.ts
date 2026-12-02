@@ -914,7 +914,7 @@ export const SERVICE_API: readonly ServiceApiEntry[] = [
     methods: [
       {
         signature: '@Remote({ mode: \'stream\' }) async* watchServers(signal: AbortSignal): AsyncIterable<CustomServersList>',
-        description: 'Stream the MCP server rows: the rows of the profile\'s composition that load the MCP manager\'s server row plugin, including rows that are switched off and rows that did not start. A list follows every successful reload of the composition, every change the plugin manager reports, and every change made through this service.',
+        description: 'Stream the MCP server rows: the rows of the profile\'s composition that load the MCP manager\'s server row plugin, including rows that are switched off and rows that did not start. A list follows every successful reload of the composition, every change the plugin manager reports, and every change made through this service. The list also reports the live MCP manager inventory, including Settings and plugin-owned servers.',
         parameters: [{ name: 'signal', description: 'ends the stream.' }],
         returns: 'each list with the revision a change names, or that the profile has no configuration editor, plugin manager, credentials, or MCP manager to keep custom servers with.',
       },
@@ -3740,6 +3740,89 @@ export const SERVICE_API: readonly ServiceApiEntry[] = [
         description: 'Update or delete one task and record the acting Agent\'s Session as involved; the Remote form omits that Session.\n\nAn update applies every patch field in one write and recomputes the next occurrence when the rule changes or the task resumes. A supplied `expectedUpdatedAt` that differs from the stored value returns `schedule_conflict`.',
         parameters: [{ name: 'request', description: 'Task identity and one update or delete operation.' }, { name: 'actorSessionId', description: 'Session of the acting Agent, or undefined for a human caller.' }, { name: 'signal', description: 'Cancellation checked before the durable write begins, including after FIFO waits.' }],
         returns: 'The updated task, the deletion outcome, or a non-mutating miss or conflict.',
+      },
+    ],
+  },
+  {
+    key: 'seerfar',
+    summary: 'Marketplace data for Ozon and Wildberries.',
+    description: 'Marketplace data for Ozon and Wildberries. A query names the platform and the operation; the result keeps the vendor\'s field names so a consumer can cite exact observations. Every failure is a SeerfarError whose SeerfarErrorCode names the stage that failed and whose message is safe to show the user.',
+    methods: [
+      {
+        signature: 'abstract call(query: SeerfarQuery, signal?: AbortSignal): Promise<SeerfarResult>',
+        description: 'Runs one marketplace query.',
+        parameters: [{ name: 'query', description: 'the typed query naming the operation and platform.' }, { name: 'signal', description: 'cancels the pending request; an aborted call rejects instead of returning partial data.' }],
+        returns: 'the vendor data shaped for the query\'s operation.',
+      },
+      {
+        signature: 'abstract describe(): SeerfarTarget',
+        description: 'Reports the credential reference and endpoint the next call resolves. A settings surface addresses the key it writes with this reference, so it never restates a deployment\'s credential naming.',
+        parameters: [],
+        returns: 'the credential reference and endpoint currently in force.',
+      },
+    ],
+  },
+  {
+    key: 'seerfarController',
+    summary: 'Host service backing the generated `ctx.remote.seerfar` namespace.',
+    description: 'Host service backing the generated `ctx.remote.seerfar` namespace.',
+    methods: [
+      {
+        signature: '@Remote(\'describe\') describe(): SeerfarTargetView',
+        description: 'Report the credential reference and endpoint the next call resolves.',
+        parameters: [],
+        returns: 'the reference a settings surface stores the key under, and the endpoint it reaches.',
+      },
+      {
+        signature: '@Remote(\'probe\') async probe(): Promise<SeerfarProbeResult>',
+        description: 'Verify the configured key with the vendor\'s cheapest request, the quota read. A missing key and a failed request are outcomes the page reports inline, so they return instead of rejecting the call.',
+        parameters: [],
+        returns: 'the reported credits, or which stage failed.',
+      },
+    ],
+  },
+  {
+    key: 'seerfarListingExpert',
+    summary: 'The Seerfar-only Host service that owns the listing draft.',
+    description: 'The Seerfar-only Host service that owns the listing draft.',
+    methods: [
+      {
+        signature: 'viewOf(session: Session): ListingView | null',
+        description: 'Read the task this Agent owns.',
+        parameters: [{ name: 'session', description: 'Session whose committed log is folded.' }],
+        returns: 'the saved draft and its submitted images, or `null` outside an expert task.',
+      },
+      {
+        signature: 'read(agent: Agent): ListingReadResult',
+        description: 'Read the draft as the listing tool reports it.',
+        parameters: [{ name: 'agent', description: 'Agent whose Session is read.' }],
+        returns: 'the saved draft and image identities.',
+        throws: ['{@link Error} when the Agent owns no listing task.'],
+      },
+      {
+        signature: 'merge(agent: Agent, revision: number, mode: \'import\' | \'suggest\', fields: readonly ObservedField[]): ListingMergeResult',
+        description: 'Merge supplier evidence, or stage generated copy for review.',
+        parameters: [{ name: 'agent', description: 'Agent whose Session receives the revision.' }, { name: 'revision', description: 'revision the model read before editing.' }, { name: 'mode', description: '`import` fills seller facts; `suggest` stages copy only.' }, { name: 'fields', description: 'attributed observations matched by seller SKU and field key.' }],
+        returns: 'the new saved draft, or a refusal that leaves the prior revision in place.',
+      },
+      {
+        signature: '@Remote(\'start\') async start(agent: Agent, signal: AbortSignal): Promise<boolean>',
+        description: 'Open a listing task without a competitor or model request.',
+        parameters: [{ name: 'agent', description: 'newly created target Agent.' }, { name: 'signal', description: 'caller cancellation before task admission.' }],
+        returns: 'whether the task was initialized.',
+      },
+      {
+        signature: '@Remote(\'startFromSelection\') async startFromSelection(agent: Agent, session: Session, selected: ExpertSelection, signal: AbortSignal): Promise<boolean>',
+        description: 'Start a task with the exact chosen candidate from an authorized source Session.',
+        parameters: [{ name: 'agent', description: 'newly created target Agent.' }, { name: 'session', description: 'authorized source Session.' }, { name: 'selected', description: 'completed tool call and seller selection.' }, { name: 'signal', description: 'caller cancellation before task admission.' }],
+        returns: 'whether the source matched a Wildberries candidate and the target was initialized.',
+      },
+      {
+        signature: '@Remote(\'save\') async save(agent: Agent, revision: number, edit: ListingEdit): Promise<ListingSaveResult>',
+        description: 'Save one operator edit at the stated revision.',
+        parameters: [{ name: 'agent', description: 'authorized Agent owning the expert draft.' }, { name: 'revision', description: 'exact version edited in the UI.' }, { name: 'edit', description: 'targeted field change.' }],
+        returns: 'the write result after the Session flush. A refusal leaves the prior revision in place.',
+        throws: ['when the accepted revision cannot be confirmed durable.'],
       },
     ],
   },
@@ -7886,7 +7969,7 @@ export const TYPE_API: readonly TypeApiEntry[] = [
   },
   {
     name: 'CustomServersList',
-    declaration: 'export type CustomServersList = {\n    readonly available: false;\n} | {\n    readonly available: true;\n    readonly revision: string;\n    readonly servers: readonly CustomServerView[];\n};',
+    declaration: 'export type CustomServersList = {\n    readonly available: false;\n} | {\n    readonly available: true;\n    readonly revision: string;\n    readonly servers: readonly CustomServerView[];\n    readonly managed: readonly ManagedServer[];\n};',
   },
   {
     name: 'CustomServerStatus',
@@ -8195,6 +8278,14 @@ export const TYPE_API: readonly TypeApiEntry[] = [
   {
     name: 'EveryScheduleRecord',
     declaration: 'export interface EveryScheduleRecord {\n    readonly id: ScheduleId;\n    readonly kind: \'every\';\n    readonly title: string;\n    readonly prompt: string;\n    readonly everySeconds: number;\n    readonly scheduledAt: string;\n}',
+  },
+  {
+    name: 'ExpertReference',
+    declaration: 'export type ExpertReference = ExpertSelection & {\n    readonly sessionId: SessionId;\n    readonly title: string;\n    readonly source: string;\n    readonly window: string;\n};',
+  },
+  {
+    name: 'ExpertSelection',
+    declaration: 'export type ExpertSelection = {\n    readonly callId: ToolCallId;\n    readonly sku: string;\n};',
   },
   {
     name: 'FeedbackCategory',
@@ -9229,6 +9320,42 @@ export const TYPE_API: readonly TypeApiEntry[] = [
     declaration: 'export interface KvUnitDescriptor {\n    readonly name: string;\n    readonly version: number;\n    readonly tables: readonly string[];\n    readonly hasGlobal: boolean;\n    readonly layout?: \'single\' | \'per-record\';\n    readonly compatibleVersions?: readonly number[];\n}',
   },
   {
+    name: 'ListingDraft',
+    declaration: 'export type ListingDraft = {\n    readonly expert: \'wb-listing\';\n    readonly revision: number;\n    readonly reference: ExpertReference | null;\n    readonly fields: readonly ListingField[];\n};',
+  },
+  {
+    name: 'ListingEdit',
+    declaration: 'export type ListingEdit = ListingFieldKey & ({\n    readonly action: \'set\';\n    readonly label: string;\n    readonly value: string;\n    readonly unit: string;\n} | {\n    readonly action: \'accept\' | \'dismiss\';\n});',
+  },
+  {
+    name: 'ListingField',
+    declaration: 'export type ListingField = ListingFieldKey & {\n    readonly label: string;\n    readonly saved: ListingValue | null;\n    readonly confirmed: boolean;\n    readonly proposed: ListingValue | null;\n};',
+  },
+  {
+    name: 'ListingFieldKey',
+    declaration: 'export type ListingFieldKey = {\n    readonly sku: string | null;\n    readonly key: string;\n};',
+  },
+  {
+    name: 'ListingImageView',
+    declaration: 'export type ListingImageView = {\n    readonly id: string;\n    readonly name: string | null;\n};',
+  },
+  {
+    name: 'ListingMergeResult',
+    declaration: 'export type ListingMergeResult = {\n    readonly status: \'saved\';\n    readonly draft: ListingDraft;\n} | {\n    readonly status: \'conflict\' | \'unavailable\' | \'invalid\';\n};',
+  },
+  {
+    name: 'ListingReadResult',
+    declaration: 'export type ListingReadResult = {\n    readonly draft: ListingDraft;\n    readonly images: readonly ListingImageView[];\n};',
+  },
+  {
+    name: 'ListingSaveResult',
+    declaration: 'export type ListingSaveResult = {\n    readonly status: \'saved\' | \'conflict\';\n    readonly revision: number;\n} | {\n    readonly status: \'unavailable\' | \'invalid\';\n};',
+  },
+  {
+    name: 'ListingValue',
+    declaration: 'export type ListingValue = {\n    readonly value: string;\n    readonly unit: string;\n    readonly source: string;\n};',
+  },
+  {
     name: 'ListVersionsOptions',
     declaration: 'export interface ListVersionsOptions {\n    readonly registry?: Registry;\n}',
   },
@@ -9377,6 +9504,10 @@ export const TYPE_API: readonly TypeApiEntry[] = [
     declaration: 'export interface LspRange {\n    readonly start: LspPosition;\n    readonly end: LspPosition;\n}',
   },
   {
+    name: 'ManagedServer',
+    declaration: 'export interface ManagedServer {\n    readonly name: string;\n    readonly source: \'settings\' | \'plugin\' | \'row\' | \'removed\';\n    readonly entryId?: string;\n    readonly plugin?: string;\n    readonly status: \'disabled\' | \'connecting\' | \'connected\' | \'waiting-authorization\' | \'waiting-credentials\' | \'reconnecting\' | \'failed\';\n    readonly toolCount?: number;\n}',
+  },
+  {
     name: 'ManagementError',
     declaration: 'export interface ManagementError {\n    code: ReadOnlyReason | \'unknown-plugin\' | \'invalid-spec\' | \'already-installed\' | \'ambiguous-install\' | \'not-bundle\' | \'not-removable\' | \'stop-profile\' | \'bundle-in-use\' | \'stale-approval\' | \'incompatible-version\' | \'unsupported-platform\' | \'unexpected-package\' | \'operation-error\';\n    diagnostic?: string;\n    incompatible?: IncompatiblePlugin[];\n    platforms?: string[];\n}',
   },
@@ -9489,12 +9620,16 @@ export const TYPE_API: readonly TypeApiEntry[] = [
     declaration: 'export interface McpConnectionStatusHandle {\n    current(): McpConnectionStatus;\n    closure(): McpCloseResult;\n    onChange(callback: (status: McpConnectionStatus) => void | Promise<void>): () => void;\n    registers(definition: ToolDefinition): boolean;\n}',
   },
   {
+    name: 'McpManagedServerSource',
+    declaration: 'export type McpManagedServerSource = {\n    kind: \'settings\';\n    entryId?: string;\n} | {\n    kind: \'registration\';\n    entryId?: string;\n    plugin?: string;\n};',
+  },
+  {
     name: 'McpManagedServerStatus',
     declaration: 'export type McpManagedServerStatus = McpConnectionStatus | {\n    state: \'disabled\';\n} | {\n    state: \'failed\';\n    reason: \'load\';\n    lastError: string;\n} | {\n    state: \'failed\';\n    reason: \'cleanup\';\n    result: McpCloseResult;\n};',
   },
   {
     name: 'McpManagedServerView',
-    declaration: 'export interface McpManagedServerView {\n    authorization?: McpOAuthAttemptView;\n    name: string;\n    configured: boolean;\n    status: McpManagedServerStatus;\n}',
+    declaration: 'export interface McpManagedServerView {\n    authorization?: McpOAuthAttemptView;\n    name: string;\n    configured: boolean;\n    source?: McpManagedServerSource;\n    status: McpManagedServerStatus;\n}',
   },
   {
     name: 'McpOAuthAttemptId',
@@ -9735,6 +9870,10 @@ export const TYPE_API: readonly TypeApiEntry[] = [
   {
     name: 'ObjectJsonSchema',
     declaration: 'export type ObjectJsonSchema = JsonSchemaNode & {\n    type: \'object\';\n};',
+  },
+  {
+    name: 'ObservedField',
+    declaration: 'export type ObservedField = z.infer<typeof observedFieldSchema>;',
   },
   {
     name: 'OfficeConversionFormat',
@@ -10765,6 +10904,134 @@ export const TYPE_API: readonly TypeApiEntry[] = [
     declaration: 'export type SearchResultView = SearchMatchesResultView | SearchPathsResultView;',
   },
   {
+    name: 'SeerfarBrandFilter',
+    declaration: 'export interface SeerfarBrandFilter {\n    readonly type: 0 | 1 | 2;\n    readonly brandName: readonly string[];\n}',
+  },
+  {
+    name: 'SeerfarCategoryQuery',
+    declaration: 'export interface SeerfarCategoryQuery {\n    readonly operation: \'category\';\n    readonly platform: SeerfarPlatform;\n    readonly categoryId: string;\n    readonly date?: string;\n    readonly filters?: SeerfarFilters;\n    readonly keywords?: readonly string[];\n    readonly createdWithinMonths?: SeerfarCreatedWithin;\n    readonly fulfillment?: string;\n    readonly skus?: readonly string[];\n    readonly sellerName?: readonly string[];\n    readonly brand?: SeerfarBrandFilter;\n    readonly page: SeerfarPage;\n}',
+  },
+  {
+    name: 'SeerfarCategoryResult',
+    declaration: 'export interface SeerfarCategoryResult {\n    readonly kind: \'category\';\n    readonly summary: SeerfarRecord;\n}',
+  },
+  {
+    name: 'SeerfarCreatedWithin',
+    declaration: 'export type SeerfarCreatedWithin = 1 | 3 | 6 | 12 | 24;',
+  },
+  {
+    name: 'SeerfarCreditsView',
+    declaration: 'export interface SeerfarCreditsView {\n    readonly creditLimit: number;\n    readonly creditUsed: number;\n    readonly freeCreditLimitMonth: number;\n    readonly freeCreditUsedMonth: number;\n}',
+  },
+  {
+    name: 'SeerfarDateRange',
+    declaration: 'export type SeerfarDateRange = \'past_7_days\' | \'past_30_days\' | \'past_60_days\' | \'past_90_days\' | \'past_180_days\' | \'past_365_days\';',
+  },
+  {
+    name: 'SeerfarFilters',
+    declaration: 'export interface SeerfarFilters {\n    readonly reviewCount?: SeerfarRange;\n    readonly reviewRating?: SeerfarRange;\n    readonly questionsAndAnswers?: SeerfarRange;\n    readonly price?: SeerfarRange;\n    readonly monthlyRevenue?: SeerfarRange;\n    readonly monthlySales?: SeerfarRange;\n    readonly monthlySalesRate?: SeerfarRange;\n    readonly weight?: SeerfarRange;\n    readonly volume?: SeerfarRange;\n    readonly grossMargin?: SeerfarRange;\n    readonly variants?: SeerfarRange;\n    readonly sellers?: SeerfarRange;\n    readonly ratingsRate?: SeerfarRange;\n}',
+  },
+  {
+    name: 'SeerfarHotProductsQuery',
+    declaration: 'export interface SeerfarHotProductsQuery {\n    readonly operation: \'hot-products\';\n    readonly platform: SeerfarPlatform;\n    readonly categoryIds?: readonly string[];\n    readonly keywords?: readonly string[];\n    readonly searchDate?: string;\n    readonly filters?: SeerfarFilters;\n    readonly fulfillment?: readonly string[];\n    readonly skus?: readonly string[];\n    readonly sellerName?: readonly string[];\n    readonly brand?: SeerfarBrandFilter;\n    readonly variationsMerge?: 0 | 1;\n    readonly page: SeerfarPage;\n}',
+  },
+  {
+    name: 'SeerfarMarketFilters',
+    declaration: 'export interface SeerfarMarketFilters extends SeerfarFilters {\n    readonly reviews?: SeerfarRange;\n    readonly ratings?: SeerfarRange;\n    readonly searchVolume?: SeerfarRange;\n    readonly searchChange30?: SeerfarRange;\n    readonly sellers?: SeerfarRange;\n    readonly products?: SeerfarRange;\n    readonly conversionSharing?: SeerfarRange;\n    readonly marketSpace?: SeerfarRange;\n}',
+  },
+  {
+    name: 'SeerfarMarketKeywordsQuery',
+    declaration: 'export interface SeerfarMarketKeywordsQuery {\n    readonly operation: \'market-keywords\';\n    readonly platform: SeerfarPlatform;\n    readonly categories?: readonly string[];\n    readonly keywords?: readonly string[];\n    readonly matchType?: 0 | 1;\n    readonly searchDate?: string;\n    readonly filters?: SeerfarMarketFilters;\n    readonly page: SeerfarPage;\n}',
+  },
+  {
+    name: 'SeerfarObservationWindow',
+    declaration: 'export interface SeerfarObservationWindow {\n    readonly start: string;\n    readonly end: string;\n}',
+  },
+  {
+    name: 'SeerfarOrder',
+    declaration: 'export interface SeerfarOrder {\n    readonly field: string;\n    readonly direction: \'ASC\' | \'DESC\';\n}',
+  },
+  {
+    name: 'SeerfarPage',
+    declaration: 'export interface SeerfarPage {\n    readonly pageNumber: number;\n    readonly pageSize: number;\n    readonly orders?: readonly SeerfarOrder[];\n}',
+  },
+  {
+    name: 'SeerfarPageInfo',
+    declaration: 'export interface SeerfarPageInfo {\n    readonly total: number;\n    readonly pageNumber: number;\n    readonly pageSize: number;\n    readonly pageCount: number;\n    readonly returned: number;\n}',
+  },
+  {
+    name: 'SeerfarPageResult',
+    declaration: 'export interface SeerfarPageResult extends SeerfarPageInfo {\n    readonly kind: \'page\';\n    readonly records: readonly SeerfarRecord[];\n    readonly observationWindow?: SeerfarObservationWindow;\n}',
+  },
+  {
+    name: 'SeerfarPlatform',
+    declaration: 'export type SeerfarPlatform = \'wb\' | \'ozon\';',
+  },
+  {
+    name: 'SeerfarProbeResult',
+    declaration: 'export interface SeerfarProbeResult {\n    readonly status: SeerfarProbeStatus;\n    readonly credits?: SeerfarCreditsView;\n    readonly detail?: string;\n}',
+  },
+  {
+    name: 'SeerfarProbeStatus',
+    declaration: 'export type SeerfarProbeStatus = \'ok\' | \'missing\' | \'failed\';',
+  },
+  {
+    name: 'SeerfarProductQuery',
+    declaration: 'export interface SeerfarProductQuery {\n    readonly operation: \'product\';\n    readonly platform: SeerfarPlatform;\n    readonly sku: string;\n    readonly dateRange?: SeerfarDateRange;\n    readonly includeFbs?: boolean;\n}',
+  },
+  {
+    name: 'SeerfarProductResult',
+    declaration: 'export interface SeerfarProductResult {\n    readonly kind: \'product\';\n    readonly product: SeerfarRecord;\n    readonly observationWindow?: SeerfarObservationWindow;\n}',
+  },
+  {
+    name: 'SeerfarQuery',
+    declaration: 'export type SeerfarQuery = SeerfarQuotaQuery | SeerfarCategoryQuery | SeerfarHotProductsQuery | SeerfarMarketKeywordsQuery | SeerfarProductQuery | SeerfarSalesTrendQuery;',
+  },
+  {
+    name: 'SeerfarQuota',
+    declaration: 'export type SeerfarQuota = {\n    creditLimit: number;\n    creditUsed: number;\n    freeCreditLimitMonth: number;\n    freeCreditUsedMonth: number;\n};',
+  },
+  {
+    name: 'SeerfarQuotaQuery',
+    declaration: 'export interface SeerfarQuotaQuery {\n    readonly operation: \'quota\';\n}',
+  },
+  {
+    name: 'SeerfarQuotaResult',
+    declaration: 'export interface SeerfarQuotaResult {\n    readonly kind: \'quota\';\n    readonly quota: SeerfarQuota;\n}',
+  },
+  {
+    name: 'SeerfarRange',
+    declaration: 'export interface SeerfarRange {\n    readonly min?: number;\n    readonly max?: number;\n}',
+  },
+  {
+    name: 'SeerfarRecord',
+    declaration: 'export type SeerfarRecord = {\n    [field: string]: SeerfarValue;\n};',
+  },
+  {
+    name: 'SeerfarResult',
+    declaration: 'export type SeerfarResult = SeerfarPageResult | SeerfarCategoryResult | SeerfarProductResult | SeerfarTrendResult | SeerfarQuotaResult;',
+  },
+  {
+    name: 'SeerfarSalesTrendQuery',
+    declaration: 'export interface SeerfarSalesTrendQuery {\n    readonly operation: \'sales-trend\';\n    readonly platform: SeerfarPlatform;\n    readonly sku: number;\n}',
+  },
+  {
+    name: 'SeerfarTarget',
+    declaration: 'export interface SeerfarTarget {\n    readonly apiKeyEnv: string;\n    readonly baseUrl: string;\n}',
+  },
+  {
+    name: 'SeerfarTargetView',
+    declaration: 'export interface SeerfarTargetView {\n    readonly apiKeyEnv: string;\n    readonly baseUrl: string;\n}',
+  },
+  {
+    name: 'SeerfarTrendResult',
+    declaration: 'export interface SeerfarTrendResult {\n    readonly kind: \'trend\';\n    readonly points: readonly SeerfarRecord[];\n}',
+  },
+  {
+    name: 'SeerfarValue',
+    declaration: 'export type SeerfarValue = string | number | boolean | null | SeerfarValue[] | {\n    [field: string]: SeerfarValue;\n};',
+  },
+  {
     name: 'SegmentRequest',
     declaration: 'export interface SegmentRequest extends ReadingTarget, ReadingSegment {\n    readonly seq: number;\n    readonly voice: string;\n}',
   },
@@ -10898,7 +11165,7 @@ export const TYPE_API: readonly TypeApiEntry[] = [
   },
   {
     name: 'SessionEventMap',
-    declaration: 'export interface SessionEventMap {\n    \'turn/start\': {\n        turn: number;\n    };\n    \'turn/end\': {\n        turn: number;\n        reason: TurnEndReason;\n    };\n    \'step/start\': {\n        turn: number;\n        step: number;\n    };\n    \'step/end\': {\n        turn: number;\n        step: number;\n    };\n    \'user/message\': UserMessage;\n    \'developer/message\': {\n        turn: number;\n        step: number;\n        message: DeveloperMessage;\n        headerSeq?: SessionSeq;\n    };\n    \'system/message\': {\n        turn: number;\n        step: number;\n        message: SystemMessage;\n    };\n    \'assistant/message\': {\n        turn: number;\n        step: number;\n        message: AssistantMessage;\n        stream: AssistantStreamRecord[];\n        usage?: TokenUsage;\n        interrupted?: true;\n    };\n    \'assistant/attempt\': {\n        turn: number;\n        step: number;\n        stream: AssistantStreamRecord[];\n    };\n    \'tool/call\': {\n        turn: number;\n        step: number;\n        callId: ToolCallId;\n        name: string;\n        arguments: string;\n    };\n    \'tool/result\': {\n        turn: number;\n        step: number;\n        message: ToolResultMessage;\n        error?: {\n            name: string;\n            code: string;\n            reason?: string;\n        };\n        meta?: JsonValue;\n    };\n    \'request/header\': {\n        header: EpochHeader;\n        reason: RequestHeaderReason;\n        startsSeries?: true;\n    };\n    \'request/context\': RequestContext;\n    \'session/end-seed\': {\n   /* …truncated — full shape in source */',
+    declaration: 'export interface SessionEventMap {\n    \'session/engaged\': {\n        reason: \'operator-work\';\n    };\n    \'turn/start\': {\n        turn: number;\n    };\n    \'turn/end\': {\n        turn: number;\n        reason: TurnEndReason;\n    };\n    \'step/start\': {\n        turn: number;\n        step: number;\n    };\n    \'step/end\': {\n        turn: number;\n        step: number;\n    };\n    \'user/message\': UserMessage;\n    \'developer/message\': {\n        turn: number;\n        step: number;\n        message: DeveloperMessage;\n        headerSeq?: SessionSeq;\n    };\n    \'system/message\': {\n        turn: number;\n        step: number;\n        message: SystemMessage;\n    };\n    \'assistant/message\': {\n        turn: number;\n        step: number;\n        message: AssistantMessage;\n        stream: AssistantStreamRecord[];\n        usage?: TokenUsage;\n        interrupted?: true;\n    };\n    \'assistant/attempt\': {\n        turn: number;\n        step: number;\n        stream: AssistantStreamRecord[];\n    };\n    \'tool/call\': {\n        turn: number;\n        step: number;\n        callId: ToolCallId;\n        name: string;\n        arguments: string;\n    };\n    \'tool/result\': {\n        turn: number;\n        step: number;\n        message: ToolResultMessage;\n        error?: {\n            name: string;\n            code: string;\n            reason?: string;\n        };\n        meta?: JsonValue;\n    };\n    \'request/header\': {\n        header: EpochHeader;\n        reason: RequestHeaderReason;\n        startsSeries?: true;\n    };\n   /* …truncated — full shape in source */',
   },
   {
     name: 'SessionEventMetadataFilter',
@@ -11622,7 +11889,7 @@ export const TYPE_API: readonly TypeApiEntry[] = [
   },
   {
     name: 'SkillEntry',
-    declaration: 'export interface SkillEntry {\n    readonly path?: string;\n    readonly name: string;\n    readonly description: string;\n    readonly whenToUse?: string;\n    readonly modelInvocable: boolean;\n}',
+    declaration: 'export interface SkillEntry {\n    readonly path?: string;\n    readonly name: string;\n    readonly provider: string;\n    readonly description: string;\n    readonly whenToUse?: string;\n    readonly modelInvocable: boolean;\n}',
   },
   {
     name: 'SkillInvocationPolicy',

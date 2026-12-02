@@ -29,6 +29,7 @@ The [Seerfar bundle](../bundle/seerfar-app/README.md) composes these packages.
 | [`seerfar/`](seerfar/README.md) | Marketplace-query service: one `call()` over the query and result unions, plus `SeerfarError` | `ctx.seerfar` |
 | [`seerfar-open-api/`](seerfar-open-api/README.md) | Serves the service over the Seerfar Open API with a per-call credential reference | provides `ctx.seerfar` |
 | [`tool-seerfar/`](tool-seerfar/README.md) | Exposes six read-only market tools with projected columns and a source line | registers on `ctx.tools` |
+| [`listing-expert/`](listing-expert/README.md) | Owns one versioned listing draft and a competitor handoff per expert Session | provides `ctx.seerfarListingExpert` |
 | [`tool-product-selection/`](tool-product-selection/README.md) | Builds a sourcing shortlist within a credit budget and calculates RUB purchase-price ceilings | registers on `ctx.tools` |
 
 -----

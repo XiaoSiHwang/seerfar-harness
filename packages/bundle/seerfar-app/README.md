@@ -43,8 +43,9 @@ In the chat, ask for a shortlist with a marketplace and credit budget. For examp
 | `seerfar` | `@deepseek-ai/dsh-seerfar-open-api` | Serves `ctx.seerfar` over the Open API |
 | `tool-seerfar` | `@deepseek-ai/dsh-tool-seerfar` | Registers the six market tools |
 | `tool-product-selection` | `@deepseek-ai/dsh-tool-product-selection` | Registers the budgeted sourcing shortlist |
-| `skill-seerfar-built-in` | `@deepseek-ai/dsh-seerfar-app` | Loads the nine bundled skill instructions |
-| `ui-skill-market` | `@deepseek-ai/dsh-client-ui-skill-market` | Adds the marketplace to Seerfar Web and Desktop |
+| `skill-seerfar-built-in` | `@deepseek-ai/dsh-seerfar-app` | Loads nine marketplace skills and the listing expert instructions |
+| `seerfar-listing-expert` | `@deepseek-ai/dsh-seerfar-listing-expert` | Starts and updates saved Wildberries listing drafts |
+| `ui-skill-market` | `@deepseek-ai/dsh-client-ui-skill-market` | Adds the skill marketplace and expert directory to Seerfar Web and Desktop |
 | `skill-seerfar-kb` | `@deepseek-ai/dsh-skill-filesystem` | Loads optional Ozon and Wildberries instructions for internal deployments |
 
 The patch replaces the targeted row's whole `config`, so the `system-prompt` row restates every key it owns. A deployment that already customizes the persona should merge its text with this one rather than applying both patches.

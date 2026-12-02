@@ -450,7 +450,9 @@ flowchart TD
   end
   subgraph group_seerfar["packages/seerfar"]
     pkg_seerfar["seerfar"]
+    pkg_seerfar_listing_expert["seerfar-listing-expert"]
     pkg_seerfar_open_api["seerfar-open-api"]
+    pkg_tool_listing_expert["tool-listing-expert"]
     pkg_tool_product_selection["tool-product-selection"]
     pkg_tool_seerfar["tool-seerfar"]
   end
@@ -863,6 +865,12 @@ flowchart TD
   pkg_sandbox_policy --> pkg_session
   pkg_sandbox_policy --> pkg_session_projection
   pkg_sandbox_policy --> pkg_system_prompt
+  pkg_seerfar_listing_expert --> pkg_agent
+  pkg_seerfar_listing_expert --> pkg_attachment
+  pkg_seerfar_listing_expert --> pkg_llm
+  pkg_seerfar_listing_expert --> pkg_session
+  pkg_seerfar_listing_expert --> pkg_session_projection
+  pkg_seerfar_listing_expert --> pkg_typert_protocol
   pkg_session_telemetry --> pkg_agent
   pkg_session_telemetry --> pkg_session
   pkg_session_title --> pkg_agent
@@ -1162,6 +1170,9 @@ flowchart TD
   pkg_agent_preset_registry --> pkg_system_prompt
   pkg_agent_preset_registry --> pkg_tools
   pkg_agent_preset_registry --> pkg_typert_protocol
+  pkg_tool_listing_expert --> pkg_agent
+  pkg_tool_listing_expert --> pkg_seerfar_listing_expert
+  pkg_tool_listing_expert --> pkg_tools
   pkg_tool_product_selection --> pkg_seerfar
   pkg_tool_product_selection --> pkg_tools
   pkg_tool_seerfar --> pkg_seerfar
@@ -2027,6 +2038,7 @@ flowchart TD
 | [`user-questions`](../packages/interaction/user-questions) | `interaction` | [`agent`](../packages/core/agent), [`llm`](../packages/llm/llm), [`scope`](../packages/core/scope), [`session`](../packages/core/session), [`session-projection`](../packages/session/session-projection), [`typert-protocol`](../packages/typert/protocol) |
 | [`jobs`](../packages/jobs/jobs) | `jobs` | [`agent`](../packages/core/agent), [`error`](../packages/util/error), [`session`](../packages/core/session), [`workspace`](../packages/workspace/workspace) |
 | [`sandbox-policy`](../packages/sandbox/sandbox-policy) | `sandbox` | [`agent`](../packages/core/agent), [`sandbox`](../packages/sandbox/sandbox), [`session`](../packages/core/session), [`session-projection`](../packages/session/session-projection), [`system-prompt`](../packages/core/system-prompt) |
+| [`seerfar-listing-expert`](../packages/seerfar/listing-expert) | `seerfar` | [`agent`](../packages/core/agent), [`attachment`](../packages/attachment/attachment), [`llm`](../packages/llm/llm), [`session`](../packages/core/session), [`session-projection`](../packages/session/session-projection), [`typert-protocol`](../packages/typert/protocol) |
 | [`session-telemetry`](../packages/session/session-telemetry) | `session` | [`agent`](../packages/core/agent), [`session`](../packages/core/session) |
 | [`session-title`](../packages/session/session-title) | `session` | [`agent`](../packages/core/agent), [`llm`](../packages/llm/llm), [`session`](../packages/core/session), [`session-projection`](../packages/session/session-projection) |
 | [`working-directory`](../packages/session/working-directory) | `session` | [`agent`](../packages/core/agent), [`error`](../packages/util/error), [`fs`](../packages/fs/fs), [`llm`](../packages/llm/llm), [`session`](../packages/core/session), [`session-projection`](../packages/session/session-projection), [`system-prompt`](../packages/core/system-prompt) |
@@ -2086,6 +2098,7 @@ flowchart TD
 | [`tool-lsp`](../packages/lsp/tool-lsp) | `lsp` | [`llm`](../packages/llm/llm), [`lsp`](../packages/lsp/lsp), [`system-prompt`](../packages/core/system-prompt), [`timeout`](../packages/util/timeout), [`tools`](../packages/core/tools), [`working-directory`](../packages/session/working-directory) |
 | [`mcp-resources`](../packages/mcp/mcp-resources) | `mcp` | [`llm`](../packages/llm/llm), [`scope`](../packages/core/scope), [`system-prompt`](../packages/core/system-prompt), [`tools`](../packages/core/tools) |
 | [`agent-preset-registry`](../packages/preset/agent-preset-registry) | `preset` | [`agent`](../packages/core/agent), [`scope`](../packages/core/scope), [`session`](../packages/core/session), [`session-projection`](../packages/session/session-projection), [`settings`](../packages/settings/settings), [`system-prompt`](../packages/core/system-prompt), [`tools`](../packages/core/tools), [`typert-protocol`](../packages/typert/protocol) |
+| [`tool-listing-expert`](../packages/seerfar/tool-listing-expert) | `seerfar` | [`agent`](../packages/core/agent), [`seerfar-listing-expert`](../packages/seerfar/listing-expert), [`tools`](../packages/core/tools) |
 | [`tool-product-selection`](../packages/seerfar/tool-product-selection) | `seerfar` | [`seerfar`](../packages/seerfar/seerfar), [`tools`](../packages/core/tools) |
 | [`tool-seerfar`](../packages/seerfar/tool-seerfar) | `seerfar` | [`seerfar`](../packages/seerfar/seerfar), [`tools`](../packages/core/tools) |
 | [`session-checkpoint-policy`](../packages/session/session-checkpoint-policy) | `session` | [`agent`](../packages/core/agent), [`llm`](../packages/llm/llm), [`session`](../packages/core/session), [`session-persistence`](../packages/session/session-persistence), [`tools`](../packages/core/tools) |

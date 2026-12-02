@@ -261,7 +261,8 @@ Streams and changes the MCP server rows of the profile's composition for the Con
 /**
  * Stream the MCP server rows: the rows of the profile's composition that load the MCP manager's server row plugin,
  * including rows that are switched off and rows that did not start. A list follows every successful reload of the
- * composition, every change the plugin manager reports, and every change made through this service.
+ * composition, every change the plugin manager reports, and every change made through this service. The list also
+ * reports the live MCP manager inventory, including Settings and plugin-owned servers.
  * @param signal - ends the stream.
  * @returns each list with the revision a change names, or that the profile has no configuration editor, plugin
  *   manager, credentials, or MCP manager to keep custom servers with.

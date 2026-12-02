@@ -27,6 +27,8 @@ kind: "package-reference"
 <a id="understand-the-implementation"></a>
 ## 理解实现
 
+打开「专家」启动 Wildberries 上架任务，或在 WB 候选旁选择「准备上架」。两个入口都打开新会话，等待运营发送资料。「查看草稿」在右侧栏显示已保存的字段。[Host 专家服务](../../seerfar/listing-expert/README.zh.md)负责版本检查和恢复。
+
 技能市场通过新会话的技能目录确认所选技能来自 Seerfar 提供方。技能不可用或工作区同名技能优先时，当前页面保留并显示原因。新对话的草稿以斜杠调用开头，选择案例时会附上对应问句。用户发送草稿后，系统加载相应技能。
 
 <a id="model-experience"></a>

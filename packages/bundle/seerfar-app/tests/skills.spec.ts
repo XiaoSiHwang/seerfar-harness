@@ -19,9 +19,10 @@ it('loads a bundled Seerfar skill for a workspace outside the package', async ()
 
   const cwd = fileURLToPath(new URL('../../base/', import.meta.url))
   const catalog = await ctx.skills.list({ cwd })
-  expect(catalog).toHaveLength(9)
+  expect(catalog).toHaveLength(10)
   expect(catalog).toEqual(expect.arrayContaining([
     expect.objectContaining({ name: 'ozon-local', provider: 'seerfar-built-in' }),
+    expect.objectContaining({ name: 'wb-listing-expert', provider: 'seerfar-built-in' }),
   ]))
   await fiber.dispose()
   expect(await ctx.skills.list({ cwd })).toEqual([])

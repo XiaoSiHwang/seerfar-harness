@@ -1,0 +1,122 @@
+.details {
+  margin-block: 0 16px;
+  padding-inline-start: 18px;
+  color: var(--dsw-alias-label-secondary);
+  font-size: 13px;
+}
+
+.checklist,
+.shortlist,
+.draft {
+  min-width: 0;
+  padding: 12px;
+  color: var(--dsw-alias-label-primary);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.checklist,
+.proposal {
+  border: 0.5px solid var(--dsw-alias-border-l2);
+  border-radius: var(--dsw-radius-sm);
+}
+
+.checklist p,
+.draft p,
+.shortlist p {
+  margin-block: 0 8px;
+}
+
+.source {
+  color: var(--dsw-alias-label-secondary);
+  font-size: 12px;
+}
+
+.candidates,
+.group ul {
+  margin-block: 8px;
+  padding: 0;
+  list-style: none;
+}
+
+.candidates li,
+.fieldHeader,
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+}
+
+.candidates li,
+.fieldHeader {
+  justify-content: space-between;
+}
+
+.candidates li {
+  padding: 6px 0;
+}
+
+.raw {
+  max-height: 250px;
+  margin-block: 8px 0;
+  overflow: auto;
+  white-space: pre-wrap;
+}
+
+.draft {
+  height: 100%;
+  overflow: auto;
+  box-sizing: border-box;
+}
+
+.draft h2,
+.draft h3 {
+  margin-block: 0 8px;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.group {
+  margin-block: 16px;
+}
+
+.field {
+  display: grid;
+  gap: 4px;
+  padding-block: 6px;
+  border-top: 0.5px solid var(--dsw-alias-border-l2);
+}
+
+.form,
+.form label {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+
+.form {
+  margin-block: 8px;
+  gap: 10px;
+}
+
+.form select,
+.form textarea {
+  box-sizing: border-box;
+  min-width: 0;
+  padding: 6px 8px;
+  border: 0.5px solid var(--dsw-alias-border-l2);
+  border-radius: var(--dsw-radius-sm);
+  background: var(--dsw-alias-bg-base);
+  color: inherit;
+  font: inherit;
+}
+
+.form textarea {
+  min-height: 60px;
+  resize: vertical;
+}
+
+.proposal {
+  padding: 8px;
+}

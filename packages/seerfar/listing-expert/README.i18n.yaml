@@ -1,0 +1,43 @@
+# Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write packages/seerfar/listing-expert/README.md
+/:
+  en: 4b36d4569d511a81
+  zh: ee73bf51798840a1
+/deepseek-ai-dsh-seerfar-listing-expert:
+  en: aa378e8747685a1a
+  zh: b9fb3c2b0400bcfe
+/deepseek-ai-dsh-seerfar-listing-expert/summary:
+  en: baf9dd6c77449ed5
+  zh: c4fb3203e3d6f6e5
+/deepseek-ai-dsh-seerfar-listing-expert/table-of-contents:
+  en: 3460b3e585e0c020
+  zh: 85555dd6e2737989
+/deepseek-ai-dsh-seerfar-listing-expert/use-this-package:
+  en: fcf6af7c59e1ab5f
+  zh: 21c8cafa3bf754a5
+/deepseek-ai-dsh-seerfar-listing-expert/understand-the-implementation:
+  en: b2f8945fe39e1a05
+  zh: 5f46a3caf46d8956
+/deepseek-ai-dsh-seerfar-listing-expert/model-experience:
+  en: 215e7ba838619b7b
+  zh: a311da3843709f90
+/deepseek-ai-dsh-seerfar-listing-expert/model-experience/tool-schemas:
+  en: 3039bc5e7a796b21
+  zh: 6b7a9eaf69c9ea53
+/deepseek-ai-dsh-seerfar-listing-expert/model-experience/tool-schemas/what-the-model-sees:
+  en: 2ee2414fce9eee72
+  zh: 1e9e2dbc2a94e0f6
+/deepseek-ai-dsh-seerfar-listing-expert/model-experience/tool-schemas/token-effect:
+  en: 99ad6a08b9c40c27
+  zh: 164358af3662dceb
+/deepseek-ai-dsh-seerfar-listing-expert/model-experience/tool-schemas/kv-cache-effect:
+  en: a42194eaa605539a
+  zh: 3b95ad6738adae1f
+/deepseek-ai-dsh-seerfar-listing-expert/known-limitations-and-deferred-work:
+  en: 1032ed0da353dfbe
+  zh: 9309110dfc49c3b9
+/deepseek-ai-dsh-seerfar-listing-expert/known-limitations-and-deferred-work/dev-note:
+  en: 0a1253c6f7b5e8b9
+  zh: 9f56528562c7c914

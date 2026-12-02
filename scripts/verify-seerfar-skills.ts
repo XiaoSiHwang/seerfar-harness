@@ -2,7 +2,9 @@
 import { readFileSync, readdirSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { load } from 'js-yaml'
-import { SKILLS } from '../packages/client/ui-skill-market/src/client/catalog.ts'
+import { EXPERT_SKILL, SKILLS } from '../packages/client/ui-skill-market/src/client/catalog.ts'
+
+const skillIds = [...SKILLS.map(skill => skill.id), EXPERT_SKILL]
 
 /**
  * Check the packaged directories and their user-invocable skill metadata.
@@ -10,11 +12,11 @@ import { SKILLS } from '../packages/client/ui-skill-market/src/client/catalog.ts
  * @throws If the catalog and skill directories differ or an instruction file is invalid.
  */
 export function verifySeerfarSkills(directory: string): void {
-  const expected = SKILLS.map(skill => skill.id).sort()
+  const expected = [...skillIds].sort()
   const packaged = readdirSync(directory, { withFileTypes: true })
     .filter(entry => entry.isDirectory()).map(entry => entry.name).sort()
   if (new Set(expected).size !== expected.length || expected.join('/') !== packaged.join('/')) {
-    throw new Error(`Seerfar skill directories must match the marketplace. Expected ${expected.join(', ')}. Found ${packaged.join(', ')}.`)
+    throw new Error(`Seerfar skill directories must match the marketplace and expert entry. Expected ${expected.join(', ')}. Found ${packaged.join(', ')}.`)
   }
   for (const id of expected) {
     const path = join(directory, id, 'SKILL.md')
@@ -32,5 +34,5 @@ export function verifySeerfarSkills(directory: string): void {
 
 if (process.argv[1] !== undefined && resolve(process.argv[1]) === import.meta.filename) {
   verifySeerfarSkills(resolve(import.meta.dirname, '../packages/bundle/seerfar-app/skills'))
-  console.log(`Verified ${SKILLS.length} Seerfar skills.`)
+  console.log(`Verified ${skillIds.length} Seerfar skills.`)
 }

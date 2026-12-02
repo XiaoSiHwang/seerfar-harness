@@ -360,7 +360,7 @@ export class ApiSessionAgentController {
       if (!await this.namesDirectory(observed.header.cwd, request.cwd)) {
         throw new ApiSessionCwdConflict(sessionId, request.cwd, observed.header.cwd)
       }
-      reusable = request.reusable(sessionId) && !observed.events.some(event => event.type === 'turn/start')
+      reusable = request.reusable(sessionId) && observed.projections?.values.sessionListMetadata?.blank === true
     }
     const composition = await this.composeAgent(request.agentPreset)
     if (!reusable) return this.createMinted(request.cwd, composition)
@@ -415,10 +415,9 @@ export class ApiSessionAgentController {
     }
   }
 
-  /** Whether no turn has started, by the predicate the preset registry's `select` enforces. */
+  /** Whether the Session has neither started a turn nor recorded durable operator work. */
   private isBlank(session: Session): boolean {
-    const boundary = this.ctx.agents.turnBoundaryOf(session)
-    return boundary.openTurnStartSeq === null && boundary.lastTurn === 0
+    return this.ctx.sessionQuery.getListMetadata(session).blank
   }
 
   /** Without a roster, reuse cannot apply a named preset. */

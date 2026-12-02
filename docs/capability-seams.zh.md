@@ -11,6 +11,17 @@
 flowchart LR
   pkg_client_remote_connection["client-remote-connection"]
   svc_remoteConnection["ctx.remoteConnection<br/>Remote browser login"]
+  pkg_seerfar["seerfar"]
+  svc_seerfar["ctx.seerfar<br/>Marketplace query seam"]
+  pkg_seerfar_open_api["seerfar-open-api"]
+  pkg_tool_seerfar["tool-seerfar"]
+  pkg_tool_product_selection["tool-product-selection"]
+  pkg_api_seerfar_controller["api-seerfar-controller"]
+  svc_seerfarController["ctx.seerfarController<br/>Seerfar Remote namespace"]
+  pkg_seerfar_listing_expert["seerfar-listing-expert"]
+  svc_seerfarListingExpert["ctx.seerfarListingExpert<br/>Wildberries listing draft"]
+  pkg_tool_listing_expert["tool-listing-expert"]
+  pkg_client_ui_skill_market["client-ui-skill-market"]
   pkg_action_cards["action-cards"]
   svc_actionCards["ctx.actionCards<br/>Optional action cards"]
   pkg_creation_recommendations["creation-recommendations"]
@@ -370,6 +381,7 @@ flowchart LR
   pkg_api_gateway --> svc_typertGateway
   pkg_api_job_controller --> svc_jobController
   pkg_api_remote_access --> svc_remoteAccess
+  pkg_api_seerfar_controller --> svc_seerfarController
   pkg_api_session_controller --> svc_sessionController
   pkg_api_session_controller --> svc_sessionFileReferences
   pkg_api_session_controller --> svc_sessionSkillCatalog
@@ -489,6 +501,9 @@ flowchart LR
   pkg_sandbox_ssh --> svc_sandbox
   pkg_sandbox_windows_acl --> svc_skills
   pkg_schedule --> svc_schedule
+  pkg_seerfar --> svc_seerfar
+  pkg_seerfar_listing_expert --> svc_seerfarListingExpert
+  pkg_seerfar_open_api --> svc_seerfar
   pkg_session --> svc_sessions
   pkg_session_log_deepseek --> svc_deepseekLlmApiExtensions
   pkg_session_log_deepseek --> svc_sessionLogDeepSeek
@@ -639,6 +654,11 @@ flowchart LR
   svc_sandboxPolicy --> pkg_fs_sandbox
   svc_sandboxPolicy --> pkg_terminal_bash
   svc_sandboxPolicy --> pkg_terminal_panel
+  svc_seerfar --> pkg_api_seerfar_controller
+  svc_seerfar --> pkg_tool_product_selection
+  svc_seerfar --> pkg_tool_seerfar
+  svc_seerfarListingExpert --> pkg_client_ui_skill_market
+  svc_seerfarListingExpert --> pkg_tool_listing_expert
   svc_sessionPersistence --> pkg_agent_loop
   svc_sessionPersistence --> pkg_hooks_claude_code
   svc_sessionPersistence --> pkg_hooks_codex
@@ -742,6 +762,9 @@ flowchart LR
 | ctx 键 | 角色 | 所属包 | 实现 | 直接消费方 | 配套插件 | 说明 |
 | --- | --- | --- | --- | --- | --- | --- |
 | `ctx.remoteConnection` | `service` | [`client-remote-connection`](../packages/client/remote-connection) | - | - | - | 管理二维码邀请、获批的配对申请、Remote 浏览器凭据和匿名登录文档；Client 提供审批控件及独立的 Token 链接入口。 |
+| `ctx.seerfar` | `seam` | [`seerfar`](../packages/seerfar/seerfar) | [`seerfar-open-api`](../packages/seerfar/seerfar-open-api) | [`tool-seerfar`](../packages/seerfar/tool-seerfar), [`tool-product-selection`](../packages/seerfar/tool-product-selection), [`api-seerfar-controller`](../packages/api/seerfar-controller) | - | 声明 Ozon 与 Wildberries 的每个查询与结果种类；Open API 提供方为每次调用解析一个凭据引用。 |
+| `ctx.seerfarController` | `service` | [`api-seerfar-controller`](../packages/api/seerfar-controller) | - | - | - | 报告凭据引用、端点，以及设置页无需解析 Key 即可读取的一次额度探测。 |
+| `ctx.seerfarListingExpert` | `service` | [`seerfar-listing-expert`](../packages/seerfar/listing-expert) | - | [`tool-listing-expert`](../packages/seerfar/tool-listing-expert), [`client-ui-skill-market`](../packages/client/ui-skill-market) | - | 为每个会话建立一项上架任务，复制已记录的竞品，并在每次写入草稿前检查预期修订。 |
 | `ctx.actionCards` | `service` | [`action-cards`](../packages/interaction/action-cards) | - | [`creation-recommendations`](../packages/extensions/creation-recommendations), [`client-ui-action-cards`](../packages/client/ui-action-cards) | - | 负责卡片状态、用户操作和状态通知；各卡片种类注册自己的动作和处理器。 |
 | `ctx.pluginRecommendations` | `service` | [`plugin-recommendations`](../packages/extensions/plugin-recommendations) | - | [`client-ui-plugin-recommendations`](../packages/client/ui-plugin-recommendations) | - | 读取官方插件卡片的当前目录文本，并在用户点击后通过配置插件管理器启用该插件。 |
 | `ctx.deepseekChatImport` | `service` | [`deepseek-chat-import`](../packages/experimental/deepseek-chat-import) | - | - | - | 提供仅 owner 可用的上传路由，把 DeepSeek 会话导出的每个对话导入为一个会话，并提供浏览器先行检查的上传上限。 |

@@ -89,8 +89,10 @@ import SandboxPolicy from '@deepseek-ai/dsh-sandbox-policy'
 import McpResources from '@deepseek-ai/dsh-mcp-resources'
 import * as ToolSubagent from '@deepseek-ai/dsh-tool-subagent'
 import * as ToolSubagentOar from '@deepseek-ai/dsh-experimental-tool-subagent-oar'
+import * as ToolListingExpert from '@deepseek-ai/dsh-tool-listing-expert'
 import * as ToolProductSelection from '@deepseek-ai/dsh-tool-product-selection'
 import * as ToolSeerfar from '@deepseek-ai/dsh-tool-seerfar'
+import ListingExpert from '@deepseek-ai/dsh-seerfar-listing-expert'
 import SeerfarOpenApi from '@deepseek-ai/dsh-seerfar-open-api'
 import * as ToolWeb from '@deepseek-ai/dsh-tool-web'
 import WorkflowEngine from '@deepseek-ai/dsh-workflow'
@@ -811,6 +813,20 @@ const TOOL_PACKAGES: ToolPackage[] = [
       await ctx.plugin(ToolProductSelection)
     },
     note: 'The shortlist requires a credit budget, reports verification gaps, and calculates purchase ceilings from seller costs.',
+  },
+  {
+    pkg: '@deepseek-ai/dsh-tool-listing-expert',
+    dir: 'tool-listing-expert',
+    source: 'packages/seerfar/tool-listing-expert/src/index.ts',
+    requires: ['ctx.tools', 'ctx.agents', 'ctx.sessions', 'ctx.seerfarListingExpert'],
+    writes: ['tool/call', 'tool/result'],
+    async mount(ctx) {
+      await ctx.plugin(SessionStore)
+      await ctx.plugin(AgentRegistry)
+      await ctx.plugin(ListingExpert)
+      await ctx.plugin(ToolListingExpert)
+    },
+    note: 'Disclosed only in a Seerfar listing task: reads the draft, imports seller evidence by seller SKU, and stages Russian copy for operator review.',
   },
   {
     pkg: '@deepseek-ai/dsh-tool-seerfar',

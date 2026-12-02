@@ -42,8 +42,10 @@
     "@deepseek-ai/dsh-client-ui-settings-seerfar": "workspace:*",
     "@deepseek-ai/dsh-client-ui-skill-market": "workspace:*",
     "@deepseek-ai/dsh-seerfar": "workspace:*",
+    "@deepseek-ai/dsh-seerfar-listing-expert": "workspace:*",
     "@deepseek-ai/dsh-seerfar-open-api": "workspace:*",
     "@deepseek-ai/dsh-skill-filesystem": "workspace:*",
+    "@deepseek-ai/dsh-tool-listing-expert": "workspace:*",
     "@deepseek-ai/dsh-tool-product-selection": "workspace:*",
     "@deepseek-ai/dsh-tool-seerfar": "workspace:*"
   },

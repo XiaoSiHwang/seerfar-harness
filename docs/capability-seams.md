@@ -9,6 +9,17 @@ A service can be a core spine service, a swappable capability seam, a bundle/com
 flowchart LR
   pkg_client_remote_connection["client-remote-connection"]
   svc_remoteConnection["ctx.remoteConnection<br/>Remote browser login"]
+  pkg_seerfar["seerfar"]
+  svc_seerfar["ctx.seerfar<br/>Marketplace query seam"]
+  pkg_seerfar_open_api["seerfar-open-api"]
+  pkg_tool_seerfar["tool-seerfar"]
+  pkg_tool_product_selection["tool-product-selection"]
+  pkg_api_seerfar_controller["api-seerfar-controller"]
+  svc_seerfarController["ctx.seerfarController<br/>Seerfar Remote namespace"]
+  pkg_seerfar_listing_expert["seerfar-listing-expert"]
+  svc_seerfarListingExpert["ctx.seerfarListingExpert<br/>Wildberries listing draft"]
+  pkg_tool_listing_expert["tool-listing-expert"]
+  pkg_client_ui_skill_market["client-ui-skill-market"]
   pkg_action_cards["action-cards"]
   svc_actionCards["ctx.actionCards<br/>Optional action cards"]
   pkg_creation_recommendations["creation-recommendations"]
@@ -368,6 +379,7 @@ flowchart LR
   pkg_api_gateway --> svc_typertGateway
   pkg_api_job_controller --> svc_jobController
   pkg_api_remote_access --> svc_remoteAccess
+  pkg_api_seerfar_controller --> svc_seerfarController
   pkg_api_session_controller --> svc_sessionController
   pkg_api_session_controller --> svc_sessionFileReferences
   pkg_api_session_controller --> svc_sessionSkillCatalog
@@ -487,6 +499,9 @@ flowchart LR
   pkg_sandbox_ssh --> svc_sandbox
   pkg_sandbox_windows_acl --> svc_skills
   pkg_schedule --> svc_schedule
+  pkg_seerfar --> svc_seerfar
+  pkg_seerfar_listing_expert --> svc_seerfarListingExpert
+  pkg_seerfar_open_api --> svc_seerfar
   pkg_session --> svc_sessions
   pkg_session_log_deepseek --> svc_deepseekLlmApiExtensions
   pkg_session_log_deepseek --> svc_sessionLogDeepSeek
@@ -637,6 +652,11 @@ flowchart LR
   svc_sandboxPolicy --> pkg_fs_sandbox
   svc_sandboxPolicy --> pkg_terminal_bash
   svc_sandboxPolicy --> pkg_terminal_panel
+  svc_seerfar --> pkg_api_seerfar_controller
+  svc_seerfar --> pkg_tool_product_selection
+  svc_seerfar --> pkg_tool_seerfar
+  svc_seerfarListingExpert --> pkg_client_ui_skill_market
+  svc_seerfarListingExpert --> pkg_tool_listing_expert
   svc_sessionPersistence --> pkg_agent_loop
   svc_sessionPersistence --> pkg_hooks_claude_code
   svc_sessionPersistence --> pkg_hooks_codex
@@ -740,6 +760,9 @@ flowchart LR
 | ctx key | Role | Owner | Implementations | Direct consumers | Companion plugins | Note |
 | --- | --- | --- | --- | --- | --- | --- |
 | `ctx.remoteConnection` | `service` | [`client-remote-connection`](../packages/client/remote-connection) | - | - | - | Owns QR invitations, approved pairing requests, Remote browser credentials and the anonymous login document; its Client provides approval controls and an independent Token-link shortcut. |
+| `ctx.seerfar` | `seam` | [`seerfar`](../packages/seerfar/seerfar) | [`seerfar-open-api`](../packages/seerfar/seerfar-open-api) | [`tool-seerfar`](../packages/seerfar/tool-seerfar), [`tool-product-selection`](../packages/seerfar/tool-product-selection), [`api-seerfar-controller`](../packages/api/seerfar-controller) | - | Declares every Ozon and Wildberries query and result kind; the Open API provider resolves one credential reference per call. |
+| `ctx.seerfarController` | `service` | [`api-seerfar-controller`](../packages/api/seerfar-controller) | - | - | - | Reports the credential reference, endpoint, and one quota probe the settings page reads without resolving a key. |
+| `ctx.seerfarListingExpert` | `service` | [`seerfar-listing-expert`](../packages/seerfar/listing-expert) | - | [`tool-listing-expert`](../packages/seerfar/tool-listing-expert), [`client-ui-skill-market`](../packages/client/ui-skill-market) | - | Admits one listing task per Session, copies a recorded competitor, and checks the expected revision before every draft write. |
 | `ctx.actionCards` | `service` | [`action-cards`](../packages/interaction/action-cards) | - | [`creation-recommendations`](../packages/extensions/creation-recommendations), [`client-ui-action-cards`](../packages/client/ui-action-cards) | - | Owns card state, user actions and status notices; card kinds register their actions and handlers. |
 | `ctx.pluginRecommendations` | `service` | [`plugin-recommendations`](../packages/extensions/plugin-recommendations) | - | [`client-ui-plugin-recommendations`](../packages/client/ui-plugin-recommendations) | - | Reads the current catalog text of an official plugin card and enables the plugin through the profile plugin manager after a click. |
 | `ctx.deepseekChatImport` | `service` | [`deepseek-chat-import`](../packages/experimental/deepseek-chat-import) | - | - | - | Serves the owner-only upload route that imports each conversation of a DeepSeek chat export as a Session, and the upload limits the browser checks first. |

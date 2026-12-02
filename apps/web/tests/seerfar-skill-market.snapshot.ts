@@ -1,14 +1,15 @@
 /** Exercise the packaged Seerfar catalog and its handoff to the real composer. */
-import { mkdir, writeFile } from 'node:fs/promises'
+import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { chromium, type Page } from 'playwright'
 import { expect, it, onTestFinished } from 'vitest'
-import { launchWebScaffold, type WebScaffold } from './scaffold.ts'
-import { connectFreshWorkspace, newEnglishPage, revealNavigationDrawer } from './support.ts'
+import { launchWebScaffold, seedSession, type WebScaffold } from './scaffold.ts'
+import { connectFreshWorkspace, expandTurnProcesses, newEnglishPage, revealNavigationDrawer } from './support.ts'
 
 const overlay = fileURLToPath(new URL('../../../packages/bundle/seerfar-app/cordis.patch.yml', import.meta.url))
 const replay = fileURLToPath(new URL('../../../snapshots/session/text-turn/session.jsonl', import.meta.url))
+const shortlistReplay = fileURLToPath(new URL('../../../snapshots/session/seerfar-product-selection/session.v4.jsonl', import.meta.url))
 const pricing = 'Pricing and promotion'
 const skillId = 'wb-promotion-and-pricing'
 const question = 'What price and discount conditions should I check before signing up for a Wildberries promotion?'
@@ -27,6 +28,51 @@ async function openMarket(scaffold: WebScaffold): Promise<Page> {
   await page.goto(scaffold.authenticatedUrl, { waitUntil: 'load' })
   return page
 }
+
+it('starts an expert draft without a model turn and restores a saved field in its original conversation', async () => {
+  const scaffold = await launchWebScaffold({ extraOverlayPath: overlay })
+  const page = await openMarket(scaffold)
+  await connectFreshWorkspace(page, scaffold.workspaceCwd)
+  const selected = page.locator('[data-row-key^="session:"][aria-selected="true"]')
+  const previous = await selected.getAttribute('data-row-key')
+  await page.getByRole('button', { name: 'Experts', exact: true }).click()
+  await page.getByRole('heading', { name: 'Product listing expert' }).waitFor()
+  await page.getByRole('button', { name: 'Start listing task' }).click()
+  await page.getByRole('button', { name: 'View draft' }).click()
+  const draft = page.getByRole('region', { name: 'Listing draft', exact: true })
+  await draft.getByRole('button', { name: 'Add field' }).click()
+  await draft.getByRole('textbox', { name: 'Value', exact: true }).fill('Контейнер для хранения')
+  await draft.getByRole('button', { name: 'Save', exact: true }).click()
+  await draft.getByRole('textbox', { name: 'Value', exact: true }).waitFor({ state: 'hidden' })
+  const saved = draft.getByRole('listitem').getByText('Контейнер для хранения', { exact: false })
+  await saved.waitFor()
+  expect(await page.locator('[data-chat-flow-kind="user"]').count()).toBe(0)
+
+  const current = await selected.getAttribute('data-row-key')
+  expect(current).not.toBe(previous)
+  await page.reload({ waitUntil: 'load' })
+  await page.locator(`[data-row-key="${current}"]`).click()
+  if (await draft.isHidden()) await page.getByRole('button', { name: 'View draft' }).click()
+  await saved.waitFor()
+})
+
+it('opens the selected competitor from a recorded Wildberries shortlist without rerunning selection', async () => {
+  const scaffold = await launchWebScaffold({ extraOverlayPath: overlay })
+  const source = await seedSession(scaffold, await readFile(shortlistReplay, 'utf8'), 'recorded-shortlist')
+  const workspace = await scaffold.ctx.workspaceRegistry.create(scaffold.workspaceCwd, 'Recorded selection')
+  await workspace.attachSession(source)
+  const page = await openMarket(scaffold)
+  await page.locator('[role="treeitem"]').first().click()
+  await page.locator(`[data-row-key="session:${source}"]`).click()
+  await expandTurnProcesses(page)
+  const shortlist = page.getByRole('region', { name: 'Product selection' })
+  const item = shortlist.getByRole('listitem').filter({ hasText: '102' })
+  await item.getByRole('button', { name: 'Prepare listing' }).click()
+  const checklist = page.getByRole('region', { name: 'Product listing expert' })
+  await checklist.getByText(/Competitor reference.*102/).waitFor()
+  await expect.poll(() => checklist.textContent()).not.toContain('101')
+  expect(await page.locator('[data-chat-flow-kind="user"]').count()).toBe(0)
+})
 
 it('browses locally and sends the built-in skill from a fresh conversation', async () => {
   const scaffold = await launchWebScaffold({ extraOverlayPath: overlay, replayFixture: replay, compareReplaySession: false })

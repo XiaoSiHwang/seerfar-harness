@@ -27,6 +27,8 @@ Open **Skill marketplace** in the Seerfar sidebar to find Ozon and Wildberries s
 <a id="understand-the-implementation"></a>
 ## Understand the implementation
 
+Open **Experts** to start a Wildberries listing task, or use **Prepare listing** beside a Wildberries candidate. Both entries open a new Session and wait for the seller to send their records. **View draft** opens the saved fields in the right sidebar. The [Host expert service](../../seerfar/listing-expert/README.md) owns the version check and recovery.
+
 The marketplace checks the new Session’s skill catalog to confirm the selected skill resolves to a Seerfar provider. If the skill is unavailable or a workspace skill takes precedence, the marketplace keeps the current view open and shows the reason. The new conversation’s draft starts with the slash invocation and includes the selected question when the user picks an example. The skill loads when the user sends the draft.
 
 <a id="model-experience"></a>

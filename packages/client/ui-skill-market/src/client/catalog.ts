@@ -11,6 +11,9 @@ export const SKILLS = [
   { id: 'wb-account-and-support', platform: 'wildberries' },
 ] as const
 
+/** Entry instruction shipped with the Wildberries listing task. */
+export const EXPERT_SKILL = 'wb-listing-expert'
+
 /** Entry accepted by the market's new-conversation action. */
 export type MarketSkill = typeof SKILLS[number]
 

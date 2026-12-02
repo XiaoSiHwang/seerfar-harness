@@ -43,8 +43,9 @@ pnpm dsh --profile seerfar
 | `seerfar` | `@deepseek-ai/dsh-seerfar-open-api` | 基于 Open API 提供 `ctx.seerfar` |
 | `tool-seerfar` | `@deepseek-ai/dsh-tool-seerfar` | 注册六个市场工具 |
 | `tool-product-selection` | `@deepseek-ai/dsh-tool-product-selection` | 注册按预算执行的选品工具 |
-| `skill-seerfar-built-in` | `@deepseek-ai/dsh-seerfar-app` | 加载随包分发的 9 个技能指引 |
-| `ui-skill-market` | `@deepseek-ai/dsh-client-ui-skill-market` | 为 Seerfar Web 和 Desktop 添加技能市场 |
+| `skill-seerfar-built-in` | `@deepseek-ai/dsh-seerfar-app` | 加载 9 个市场技能及上架专家指引 |
+| `seerfar-listing-expert` | `@deepseek-ai/dsh-seerfar-listing-expert` | 启动及更新 Wildberries 上架草稿 |
+| `ui-skill-market` | `@deepseek-ai/dsh-client-ui-skill-market` | 在 Seerfar Web 和 Desktop 提供技能市场和专家目录 |
 | `skill-seerfar-kb` | `@deepseek-ai/dsh-skill-filesystem` | 为内部部署加载可选的 Ozon 和 Wildberries 技能指引 |
 
 补丁会替换目标行的整个 `config`，因此 `system-prompt` 行重申它拥有的每个键。已经自定义人设的部署应合并文本，而不是同时应用两个补丁。

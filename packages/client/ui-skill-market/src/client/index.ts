@@ -7,6 +7,7 @@ import type {} from '@deepseek-ai/dsh-client-ui-renderer/client'
 import type {} from '@deepseek-ai/dsh-client-ui-sidebar/client'
 import type {} from '@deepseek-ai/dsh-client-ui-workspace/client'
 import type { MarketSkill } from './catalog.ts'
+import { mountExperts } from './mount-experts.ts'
 import { en, zh, type SkillMarketKey } from './locales.ts'
 import { SkillMarketIcon, SkillMarketPage, type SkillMarketInjected } from './SkillMarketPage.tsx'
 
@@ -53,6 +54,7 @@ async function openSkill(ctx: Context, skill: MarketSkill, question?: string): P
  */
 export function apply(ctx: Context): void {
   const t = ctx.locale.bind(NS)
+  ctx.inject(['remote.seerfarExpert', 'sidebarRight', 'sidebarRightTabs'], mountExperts)
   ctx.effect(() => ctx.locale.register(NS, { en, zh }), 'skill-market: dictionaries')
   ctx.effect(() => ctx.slots.inject('main', () => ctx.slots.register({
     name: 'main', key: PANEL_ID, locale: NS,

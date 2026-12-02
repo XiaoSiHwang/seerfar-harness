@@ -124,6 +124,9 @@ export const VIEWER_ENDPOINT_CLASSES = {
   'session/selectModel': 'owner-only', // owner selects a Session model
   'session/updateQueue': 'owner-only', // owner edits queued input
   'session/workspacePathApplications': 'owner-only', // owner applies a Workspace path
+  'seerfarExpert/save': 'owner-only', // owner edits a seller's listing draft
+  'seerfarExpert/start': 'owner-only', // owner starts a listing task
+  'seerfarExpert/startFromSelection': 'owner-only', // owner copies a competitor into a new listing task
   'sessionStatus/follow': 'owner-only', // owner reading reminders
   'sessionStatus/mark': 'owner-only', // owner reading reminders
   'credentials/describe': 'owner-only', // owner credentials; secrets never reach a reader

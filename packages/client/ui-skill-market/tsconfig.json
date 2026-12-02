@@ -15,7 +15,22 @@
       "path": "../../api/remotes/tsconfig.client.json"
     },
     {
+      "path": "../../core/session"
+    },
+    {
+      "path": "../../llm/llm"
+    },
+    {
+      "path": "../../seerfar/listing-expert"
+    },
+    {
+      "path": "../../util/crypto"
+    },
+    {
       "path": "../locale/tsconfig.client.json"
+    },
+    {
+      "path": "../ui-conversation/tsconfig.client.json"
     },
     {
       "path": "../ui-layout"
@@ -30,7 +45,13 @@
       "path": "../ui-sidebar"
     },
     {
+      "path": "../ui-sidebar-right"
+    },
+    {
       "path": "../ui-slots"
+    },
+    {
+      "path": "../ui-tool"
     },
     {
       "path": "../ui-workspace/tsconfig.client.json"

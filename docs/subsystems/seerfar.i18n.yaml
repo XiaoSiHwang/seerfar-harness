@@ -1,0 +1,16 @@
+# Bilingual-pair consistency record for seerfar.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write docs/subsystems/seerfar.md
+/seerfar-marketplace:
+  en: e18e816aff1e4233
+  zh: 42fd3b1845599a0a
+/seerfar-marketplace/marketplace-query-seam:
+  en: 721724c1f9412ca1
+  zh: f72899bebca9358d
+/seerfar-marketplace/remote-namespace:
+  en: 8ab36bab87bb7268
+  zh: d194658e555bd03c
+/seerfar-marketplace/listing-draft:
+  en: f6a1593cc880af9e
+  zh: 1cfa4c53ad39ff8e

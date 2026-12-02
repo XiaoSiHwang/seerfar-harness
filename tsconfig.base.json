@@ -28,6 +28,9 @@
     // not declaration path aliases, keep each package/vendor source compiled
     // under its own tsconfig boundary.
     "paths": {
+      "@deepseek-ai/dsh-seerfar-listing-expert": ["./packages/seerfar/listing-expert/src/index.ts"],
+      "@deepseek-ai/dsh-seerfar-listing-expert/types": ["./packages/seerfar/listing-expert/src/types.ts"],
+      "@deepseek-ai/dsh-seerfar-listing-expert/src/*": ["./packages/seerfar/listing-expert/src/*"],
       "@deepseek-ai/dsh-desktop-publisher/*": ["./apps/desktop-publisher/src/*"],
       "@deepseek-ai/dsh-client-script-realm": ["./packages/client/script-realm/src/index.ts"],
       "@deepseek-ai/dsh-client-script-realm/client": ["./packages/client/script-realm/src/client/index.ts"],
@@ -714,6 +717,7 @@
       "@deepseek-ai/dsh-tool-fs-search": ["./packages/fs/tool-fs-search/src"],
       "@deepseek-ai/dsh-tool-goal": ["./packages/goal/tool-goal/src"],
       "@deepseek-ai/dsh-tool-jobs": ["./packages/jobs/tool-jobs/src"],
+      "@deepseek-ai/dsh-tool-listing-expert": ["./packages/seerfar/tool-listing-expert/src"],
       "@deepseek-ai/dsh-tool-lsp": ["./packages/lsp/tool-lsp/src"],
       "@deepseek-ai/dsh-tool-present": ["./packages/deliverables/tool-present/src"],
       "@deepseek-ai/dsh-tool-product-selection": ["./packages/seerfar/tool-product-selection/src"],

@@ -640,6 +640,8 @@
     { "path": "./packages/bundle/sdk-minimal" },
     { "path": "./packages/bundle/web-app" },
     { "path": "./packages/seerfar/seerfar" },
+    { "path": "./packages/seerfar/listing-expert" },
+    { "path": "./packages/seerfar/tool-listing-expert" },
     { "path": "./packages/seerfar/seerfar-open-api" },
     { "path": "./packages/seerfar/tool-product-selection" },
     { "path": "./packages/seerfar/tool-seerfar" },

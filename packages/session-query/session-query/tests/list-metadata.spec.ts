@@ -49,7 +49,15 @@ describe('Session-list metadata', () => {
     const latest = prompt(session)
     expect(read(session)).toEqual({ blank: false, lastPromptAt: latest.time })
     expect(ctx.sessionProjections.snapshot(session).values.sessionListMetadata).toEqual(read(session))
-    expect(ctx.sessionProjections.checkpoint(session).sessionListMetadata?.ver).toBe(1)
+    expect(ctx.sessionProjections.checkpoint(session).sessionListMetadata?.ver).toBe(2)
+  })
+
+  it('retains a Session with saved operator work before the first turn', async () => {
+    const ctx = await setup()
+    await ctx.plugin(TestSessionQueryEngine)
+    const session = ctx.sessions.create()
+    session.append('session/engaged', { reason: 'operator-work' })
+    expect(ctx.sessionQuery.getListMetadata(session)).toEqual({ blank: false, lastPromptAt: null })
   })
 
   it('releases the projection registration when the query service is disposed', async () => {

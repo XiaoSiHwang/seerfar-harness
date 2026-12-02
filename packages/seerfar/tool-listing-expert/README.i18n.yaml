@@ -1,0 +1,46 @@
+# Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write packages/seerfar/tool-listing-expert/README.md
+/:
+  en: 560fab06d740ba82
+  zh: daff1d031c43fbfc
+/deepseek-ai-dsh-tool-listing-expert:
+  en: ba43a27476739075
+  zh: 0f7a9e77854f4035
+/deepseek-ai-dsh-tool-listing-expert/summary:
+  en: 684fb65abe80eeb9
+  zh: 365ed76334a46ec1
+/deepseek-ai-dsh-tool-listing-expert/table-of-contents:
+  en: b563e4ec4727d0de
+  zh: 8a2b921dfab92ece
+/deepseek-ai-dsh-tool-listing-expert/use-this-package:
+  en: 32684176af39ae72
+  zh: 825445649e064bcf
+/deepseek-ai-dsh-tool-listing-expert/understand-the-implementation:
+  en: a49d2a5af118b111
+  zh: eeff469d6272a9f9
+/deepseek-ai-dsh-tool-listing-expert/further-exploration:
+  en: 45a714c4b229035a
+  zh: 97593e0633faed85
+/deepseek-ai-dsh-tool-listing-expert/model-experience:
+  en: 215e7ba838619b7b
+  zh: a311da3843709f90
+/deepseek-ai-dsh-tool-listing-expert/model-experience/tool-schemas:
+  en: 3039bc5e7a796b21
+  zh: 6b7a9eaf69c9ea53
+/deepseek-ai-dsh-tool-listing-expert/model-experience/tool-schemas/what-the-model-sees:
+  en: 4147548addfd9334
+  zh: d214faa783a65b74
+/deepseek-ai-dsh-tool-listing-expert/model-experience/tool-schemas/token-effect:
+  en: 776243a5a9238813
+  zh: a8590d4c68d77caa
+/deepseek-ai-dsh-tool-listing-expert/model-experience/tool-schemas/kv-cache-effect:
+  en: 0f137a10f71d1264
+  zh: ed4cc4c6dbd6d75e
+/deepseek-ai-dsh-tool-listing-expert/known-limitations-and-deferred-work:
+  en: e8531fb5ab5ef8cf
+  zh: eb736898898929b7
+/deepseek-ai-dsh-tool-listing-expert/known-limitations-and-deferred-work/dev-note:
+  en: 0a1253c6f7b5e8b9
+  zh: 9f56528562c7c914

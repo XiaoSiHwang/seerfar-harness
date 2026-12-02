@@ -29,6 +29,7 @@ kind: "package-group"
 | [`seerfar/`](seerfar/README.zh.md) | 市场查询服务：在查询与结果联合之上提供一个 `call()`，以及 `SeerfarError` | `ctx.seerfar` |
 | [`seerfar-open-api/`](seerfar-open-api/README.zh.md) | 以每次调用解析的凭据引用实现 Seerfar Open API 服务 | 提供 `ctx.seerfar` |
 | [`tool-seerfar/`](tool-seerfar/README.zh.md) | 暴露六个只读市场工具，带投影列与来源行 | 注册到 `ctx.tools` |
+| [`listing-expert/`](listing-expert/README.zh.md) | 管理专家会话的版本化草稿及所选竞品参考 | 提供 `ctx.seerfarListingExpert` |
 | [`tool-product-selection/`](tool-product-selection/README.zh.md) | 按积分预算筛选采购候选并计算卢布采购价上限 | 注册到 `ctx.tools` |
 
 -----

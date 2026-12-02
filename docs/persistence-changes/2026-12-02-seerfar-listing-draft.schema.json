@@ -1,0 +1,31 @@
+{
+  "formatVersion": 2,
+  "roots": [
+    {"key":"event:seerfar/listing-draft","kind":"event","event":"seerfar/listing-draft","surface":false,"digest":"87d71f7419934d00b85f046747d5a851ce7d3b0d8f81f8fde3bf2fd3bc918a62"},
+    {"key":"event:session/engaged","kind":"event","event":"session/engaged","surface":false,"digest":"7208d34ed79297f631db6366efa0d4d329fb31e36b4001857c1639a7a12c86c3"}
+  ],
+  "types": [],
+  "nodes": {
+    "0657d3ca5ac4e7bf": {"kind":"primitive","type":"number"},
+    "1c8da1e6cb954387": {"kind":"literal","value":"seerfar/listing-draft"},
+    "22526652db571e9a": {"kind":"object","properties":[{"name":"source","type":"4cd48f3e5108bd6e","optional":false},{"name":"unit","type":"4cd48f3e5108bd6e","optional":false},{"name":"value","type":"4cd48f3e5108bd6e","optional":false}],"indices":[]},
+    "2e8d6b2b748197e4": {"kind":"object","properties":[{"name":"confirmed","type":"aa93010d0e521ad7","optional":false},{"name":"key","type":"4cd48f3e5108bd6e","optional":false},{"name":"label","type":"4cd48f3e5108bd6e","optional":false},{"name":"proposed","type":"313fd5fc61d6ed20","optional":false},{"name":"saved","type":"313fd5fc61d6ed20","optional":false},{"name":"sku","type":"799231ac91869a66","optional":false}],"indices":[]},
+    "313fd5fc61d6ed20": {"kind":"union","types":["22526652db571e9a","938f7c7357bc403e"]},
+    "4144cd4980045ed9": {"kind":"array","element":"2e8d6b2b748197e4"},
+    "48a794c16d605bd6": {"kind":"object","properties":[{"name":"draft","type":"b96b2876d502e89e","optional":false}],"indices":[]},
+    "4cd48f3e5108bd6e": {"kind":"primitive","type":"string"},
+    "7208d34ed79297f6": {"kind":"object","properties":[{"name":"data","type":"884d810ff6119e40","optional":false},{"name":"ignorable","type":"dacf3d5f3e4ff619","optional":true},{"name":"seq","type":"0657d3ca5ac4e7bf","optional":false},{"name":"time","type":"0657d3ca5ac4e7bf","optional":false},{"name":"type","type":"885530ece4ddfd54","optional":false}],"indices":[]},
+    "799231ac91869a66": {"kind":"union","types":["4cd48f3e5108bd6e","938f7c7357bc403e"]},
+    "7f48b2ce373bfc9f": {"kind":"object","properties":[{"name":"callId","type":"4cd48f3e5108bd6e","optional":false},{"name":"sessionId","type":"4cd48f3e5108bd6e","optional":false},{"name":"sku","type":"4cd48f3e5108bd6e","optional":false},{"name":"source","type":"4cd48f3e5108bd6e","optional":false},{"name":"title","type":"4cd48f3e5108bd6e","optional":false},{"name":"window","type":"4cd48f3e5108bd6e","optional":false}],"indices":[]},
+    "87d71f7419934d00": {"kind":"object","properties":[{"name":"data","type":"48a794c16d605bd6","optional":false},{"name":"ignorable","type":"dacf3d5f3e4ff619","optional":true},{"name":"seq","type":"0657d3ca5ac4e7bf","optional":false},{"name":"time","type":"0657d3ca5ac4e7bf","optional":false},{"name":"type","type":"1c8da1e6cb954387","optional":false}],"indices":[]},
+    "884d810ff6119e40": {"kind":"object","properties":[{"name":"reason","type":"896f907f8592c1dc","optional":false}],"indices":[]},
+    "885530ece4ddfd54": {"kind":"literal","value":"session/engaged"},
+    "896f907f8592c1dc": {"kind":"literal","value":"operator-work"},
+    "938f7c7357bc403e": {"kind":"primitive","type":"null"},
+    "aa93010d0e521ad7": {"kind":"primitive","type":"boolean"},
+    "b94535caf2aad812": {"kind":"union","types":["7f48b2ce373bfc9f","938f7c7357bc403e"]},
+    "b96b2876d502e89e": {"kind":"object","properties":[{"name":"expert","type":"c6a9adb0a93f9c01","optional":false},{"name":"fields","type":"4144cd4980045ed9","optional":false},{"name":"reference","type":"b94535caf2aad812","optional":false},{"name":"revision","type":"0657d3ca5ac4e7bf","optional":false}],"indices":[]},
+    "c6a9adb0a93f9c01": {"kind":"literal","value":"wb-listing"},
+    "dacf3d5f3e4ff619": {"kind":"literal","value":true}
+  }
+}

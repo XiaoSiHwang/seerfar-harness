@@ -58,6 +58,7 @@
 | `@deepseek-ai/dsh-tool-workspace-dependencies` | `load_workspace_dependencies` | `ctx.tools` | `tool/call`, `tool/result` | - | - |
 | `@deepseek-ai/dsh-tool-web` | `web_fetch`、`web_search` | `ctx.tools`、`ctx.web`、`ctx.systemPrompt`、`ctx.agents` | `tool/call`、`tool/result` | - | web_search 和 web_fetch 将提供方选择置于 ctx.web 之后，使模型可见 schema 在更换后端时保持稳定。 |
 | `@deepseek-ai/dsh-tool-product-selection` | `seerfar_select_products` | `ctx.tools`、`ctx.seerfar` | `tool/call`、`tool/result` | - | 按积分预算筛选候选，标出核验缺口，并按卖家成本计算采购价上限。 |
+| `@deepseek-ai/dsh-tool-listing-expert` | `seerfar_listing_draft` | `ctx.tools`、`ctx.agents`、`ctx.sessions`、`ctx.seerfarListingExpert` | `tool/call`、`tool/result` | - | 仅在 Seerfar 上架任务中声明：读取草稿，按自家货号导入卖家资料，并把俄文文案提交为运营待确认的建议。 |
 | `@deepseek-ai/dsh-tool-seerfar` | `seerfar_category`、`seerfar_hot_products`、`seerfar_market_keywords`、`seerfar_product`、`seerfar_quota`、`seerfar_sales_trend` | `ctx.tools`、`ctx.seerfar` | `tool/call`、`tool/result` | - | 六个工具把厂商数据行投影为决策所需列；查询参数是模型唯一可见的控制项，每个结果都标出平台、查询与观测窗口。 |
 
 <a id="deepseek-aidsh-im"></a>
@@ -3223,6 +3224,45 @@ web_search 和 web_fetch 将提供方选择置于 ctx.web 之后，使模型可�
 来源：[`packages/seerfar/tool-product-selection/src/index.ts`](../packages/seerfar/tool-product-selection/src/index.ts)
 
 The shortlist requires a credit budget, reports verification gaps, and calculates purchase ceilings from seller costs.
+
+<a id="deepseek-aidsh-tool-listing-expert"></a>
+
+## `@deepseek-ai/dsh-tool-listing-expert`
+
+### `seerfar_listing_draft`
+
+Read or update the active Wildberries listing draft. Read the latest revision before editing. Import seller facts keyed by the exact seller SKU, using null for shared product fields, and keep competing sources visible for review. Stage rewritten Russian copy as a suggestion instead of saving it. The recorded competitor is reference only. This tool does not validate or export a Wildberries workbook.
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "mode": {
+      "type": "string",
+      "description": "read the current draft, import seller evidence, or suggest replacement copy.",
+      "enum": [
+        "read",
+        "import",
+        "suggest"
+      ]
+    },
+    "revision": {
+      "type": "integer",
+      "description": "Expected draft revision for an import or suggestion."
+    },
+    "fields": {
+      "description": "Array of {sku, key, label, value, unit, source}. Use exact unique seller SKUs and name the source location (file, sheet, row). For copy use titleRu, titleZh, or descriptionRu. For a submitted image use its attachment id as the value."
+    }
+  },
+  "required": [
+    "mode"
+  ]
+}
+```
+
+Source: [`packages/seerfar/tool-listing-expert/src/index.ts`](../packages/seerfar/tool-listing-expert/src/index.ts)
+
+Disclosed only in a Seerfar listing task: reads the draft, imports seller evidence by seller SKU, and stages Russian copy for operator review.
 
 <a id="deepseek-aidsh-tool-seerfar"></a>
 
